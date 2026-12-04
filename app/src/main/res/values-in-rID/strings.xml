@@ -200,5 +200,5 @@
     <string name="discord_setting_item_subtitle">Chat dengan komunitas dan dapat bantuan</string>
     <string name="github_setting_item_title">Repository GitHub</string>
     <string name="github_setting_item_subtitle">Lihat kode sumber, laporkan masalah, dan berikan bintang kepada repository jika anda menikmati Umihi Music</string>
-    <string name="song_unavailable_message">Song unavailable</string>
+    <string name="song_unavailable_message">Lagu tidak tersedia</string>
 </resources>
