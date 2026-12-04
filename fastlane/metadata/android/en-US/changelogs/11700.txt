@@ -9,3 +9,4 @@ Features:
 - Added an indicator in the home screen for playlist download states
 Bug fixes:
 - Fixed send back to google not working
+- Fixed songs skipping when losing connection
