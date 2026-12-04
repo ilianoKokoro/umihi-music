@@ -198,11 +198,38 @@ object YoutubeApiClient {
         visitorData: String? = null,
         settings: UmihiSettings? = null,
         fields: String? = null,
+        includePlaybackContext: Boolean = false,
     ): String {
-        return requestWithContext(
-            url = Constants.YoutubeApi.PlayerInfo.URL,
+        val baseBody = YoutubeAuthHelper.buildContextBody(
             idName = "videoId",
             id = videoId,
+            settings = settings,
+            client = client,
+            visitorData = visitorData,
+        )
+
+        val body = if (includePlaybackContext) {
+            buildJsonObject {
+                baseBody.forEach { (key, value) -> put(key, value) }
+                put(
+                    "playbackContext",
+                    buildJsonObject {
+                        put(
+                            "adPlaybackContext",
+                            buildJsonObject {
+                                put("pyv", true)
+                            }
+                        )
+                    }
+                )
+            }
+        } else {
+            baseBody
+        }
+
+        return requestWithBody(
+            url = Constants.YoutubeApi.PlayerInfo.URL,
+            body = body,
             settings = settings,
             client = client,
             visitorData = visitorData,

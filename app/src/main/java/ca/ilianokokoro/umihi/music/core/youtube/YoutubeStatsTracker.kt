@@ -109,6 +109,7 @@ object YoutubeStatsTracker {
                 YoutubeApiClient.getPlayerInfo(
                     videoId = videoId, client = client, visitorData = visitorData,
                     settings = settings,
+                    includePlaybackContext = true,
                 )
             } catch (e: CancellationException) {
                 throw e

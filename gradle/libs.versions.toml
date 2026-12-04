@@ -4,7 +4,7 @@ kotlin = "2.4.20" # 2.4.20 for CodeQL https://codeql.github.com/docs/codeql-over
 core = "1.19.1"
 lifecycle = "2.11.1"
 activityCompose = "1.13.0"
-composeBom = "2026.11.01"
+composeBom = "2026.12.00"
 
 # Added librairies
 coreSplashscreen = "1.2.0"
