@@ -200,5 +200,5 @@
     <string name="discord_setting_item_subtitle">与社区聊天并获得支持</string>
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">查看源代码，报告问题，并在你喜欢的情况下给仓库一个星星</string>
-    <string name="song_unavailable_message">Song unavailable</string>
+    <string name="song_unavailable_message">歌曲不可用</string>
 </resources>
