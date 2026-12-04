@@ -54,7 +54,7 @@ object Constants {
             val HEIGHT = 70.dp
         }
 
-        val SCROLLABLE_BOTTOM_PADDING = 200.dp
+        val SCROLLABLE_BOTTOM_PADDING = 300.dp
         const val WEAROS_MAX_IMAGE_SIZE = 720
 
         object Player {

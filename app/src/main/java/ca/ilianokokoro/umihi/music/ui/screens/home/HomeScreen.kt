@@ -9,15 +9,17 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -123,8 +125,11 @@ fun HomeScreen(
                 actions = {
                     val selectedView = uiState.playlistDisplay
                     Row {
-                        IconButton(
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(),
+                        FilledIconButton(
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
                             shapes = IconButtonDefaults.shapes(),
                             onClick = homeViewModel::cyclePlaylistDisplay
                         ) {
@@ -137,8 +142,13 @@ fun HomeScreen(
                                 contentDescription = null
                             )
                         }
-                        IconButton(
-                            colors = IconButtonDefaults.filledTonalIconButtonColors(),
+
+
+                        FilledIconButton(
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
                             shapes = IconButtonDefaults.shapes(),
                             onClick = openSettings
                         ) {
@@ -194,7 +204,9 @@ fun HomeScreen(
                                 PullToRefreshDefaults.LoadingIndicator(
                                     state = pullToRefreshState,
                                     isRefreshing = uiState.isRefreshing,
-                                    Modifier.align(Alignment.TopCenter)
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .offset(y = paddingValues.calculateTopPadding())
                                 )
                             },
                             onRefresh = homeViewModel::refreshPlaylists

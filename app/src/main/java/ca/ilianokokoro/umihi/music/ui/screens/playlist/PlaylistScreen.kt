@@ -52,7 +52,6 @@ import ca.ilianokokoro.umihi.music.ui.components.BackButton
 import ca.ilianokokoro.umihi.music.ui.components.ErrorMessage
 import ca.ilianokokoro.umihi.music.ui.components.LoadingAnimation
 import ca.ilianokokoro.umihi.music.ui.components.SearchBar
-import ca.ilianokokoro.umihi.music.ui.components.StatusBarWrapper
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.addtoplaylist.AddToPlaylistBottomSheet
 import ca.ilianokokoro.umihi.music.ui.components.dialog.ConfirmDialog
 import ca.ilianokokoro.umihi.music.ui.components.song.SongListItem
@@ -98,237 +97,181 @@ fun PlaylistScreen(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        StatusBarWrapper {
-            Scaffold(topBar = {
-                if (uiState.showingSearch) {
-                    TopAppBar(
-                        modifier = modifier,
-                        navigationIcon = {
-                            BackButton(onBack = onBack)
-                        },
-                        actions = {
-                            FilledIconButton(
-                                onClick = playlistViewModel::hideSearch,
-                                shapes = IconButtonDefaults.shapes(),
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    contentColor = MaterialTheme.colorScheme.onSurface
-                                ),
-                            ) {
-                                Icon(
-                                    imageVector = close,
-                                    contentDescription = stringResource(R.string.close)
-                                )
-                            }
-                        },
-                        title = {
-                            SearchBar(
-                                modifier = Modifier
-                                    .focusRequester(focusRequester),
-                                value = uiState.searchQuery,
-                                onValueChange = playlistViewModel::onSearchQueryChange,
-                                onSearch = {
-                                    focusRequester.freeFocus()
-                                },
-                                focusManager = focusManager,
-                                focusRequester = focusRequester,
+        Scaffold(topBar = {
+            if (uiState.showingSearch) {
+                TopAppBar(
+                    modifier = modifier,
+                    navigationIcon = {
+                        BackButton(onBack = onBack)
+                    },
+                    actions = {
+                        FilledIconButton(
+                            onClick = playlistViewModel::hideSearch,
+                            shapes = IconButtonDefaults.shapes(),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = close,
+                                contentDescription = stringResource(R.string.close)
                             )
                         }
+                    },
+                    title = {
+                        SearchBar(
+                            modifier = Modifier
+                                .focusRequester(focusRequester),
+                            value = uiState.searchQuery,
+                            onValueChange = playlistViewModel::onSearchQueryChange,
+                            onSearch = {
+                                focusRequester.freeFocus()
+                            },
+                            focusManager = focusManager,
+                            focusRequester = focusRequester,
+                        )
+                    }
+                )
+            } else {
+                TopAppBar(
+                    title = {
+                        Text(
+                            playlistInfo.title,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    navigationIcon = {
+                        BackButton(onBack = onBack)
+                    },
+                    actions = {
+                        FilledIconButton(
+                            onClick = playlistViewModel::showSearch,
+                            shapes = IconButtonDefaults.shapes(),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = search,
+                                contentDescription = stringResource(R.string.search)
+                            )
+                        }
+                    }
+                )
+            }
+        }) { paddingValues ->
+            Column(
+                modifier = modifier
+                    .fillMaxSize()
+            ) {
+
+                if (uiState.screenState is ScreenState.Error) {
+                    ErrorMessage(
+                        ex = uiState.screenState.exception,
+                        onRetry = playlistViewModel::getPlaylistInfo
                     )
                 } else {
-                    TopAppBar(
-                        title = {
-                            Text(
-                                playlistInfo.title,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        },
-                        navigationIcon = {
-                            BackButton(onBack = onBack)
-                        },
-                        actions = {
-                            FilledIconButton(
-                                onClick = playlistViewModel::showSearch,
-                                shapes = IconButtonDefaults.shapes(),
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    contentColor = MaterialTheme.colorScheme.onSurface
-                                ),
-                            ) {
-                                Icon(
-                                    imageVector = search,
-                                    contentDescription = stringResource(R.string.search)
+                    val playlistInfo: Playlist = when (uiState.screenState) {
+                        is ScreenState.Loading -> {
+                            Playlist(uiState.screenState.playlistInfo)
+                        }
+
+                        is ScreenState.Success -> {
+                            uiState.screenState.playlist
+                        }
+                    }
+                    val songs = playlistInfo.songs
+
+                    val pullToRefreshState = rememberPullToRefreshState()
+
+                    Box(
+                        modifier = modifier
+                            .fillMaxSize()
+                    ) {
+                        PullToRefreshBox(
+                            isRefreshing = uiState.isRefreshing,
+                            state = pullToRefreshState,
+                            onRefresh = playlistViewModel::refreshPlaylistInfo,
+                            indicator = {
+                                PullToRefreshDefaults.LoadingIndicator(
+                                    state = pullToRefreshState,
+                                    isRefreshing = uiState.isRefreshing,
+                                    Modifier.align(Alignment.TopCenter)
                                 )
-                            }
-                        }
-                    )
-                }
-            }) { paddingValues ->
-                Column(
-                    modifier = modifier
-                        .fillMaxSize()
-                ) {
-
-                    if (uiState.screenState is ScreenState.Error) {
-                        ErrorMessage(
-                            ex = uiState.screenState.exception,
-                            onRetry = playlistViewModel::getPlaylistInfo
-                        )
-                    } else {
-                        val playlistInfo: Playlist = when (uiState.screenState) {
-                            is ScreenState.Loading -> {
-                                Playlist(uiState.screenState.playlistInfo)
-                            }
-
-                            is ScreenState.Success -> {
-                                uiState.screenState.playlist
-                            }
-                        }
-                        val songs = playlistInfo.songs
-
-                        val pullToRefreshState = rememberPullToRefreshState()
-
-                        Box(
+                            },
                             modifier = modifier
                                 .fillMaxSize()
                         ) {
-                            PullToRefreshBox(
-                                isRefreshing = uiState.isRefreshing,
-                                state = pullToRefreshState,
-                                onRefresh = playlistViewModel::refreshPlaylistInfo,
-                                indicator = {
-                                    PullToRefreshDefaults.LoadingIndicator(
-                                        state = pullToRefreshState,
-                                        isRefreshing = uiState.isRefreshing,
-                                        Modifier.align(Alignment.TopCenter)
-                                    )
-                                },
-                                modifier = modifier
-                                    .fillMaxSize()
+                            LazyColumn(
+                                modifier = modifier.fillMaxSize(),
+                                contentPadding = PaddingValues(bottom = Constants.Ui.SCROLLABLE_BOTTOM_PADDING),
                             ) {
-                                LazyColumn(
-                                    modifier = modifier.fillMaxSize(),
-                                    contentPadding = PaddingValues(bottom = Constants.Ui.SCROLLABLE_BOTTOM_PADDING),
-                                ) {
-                                    item { Spacer(modifier = Modifier.height(paddingValues.calculateTopPadding())) }
+                                item { Spacer(modifier = Modifier.height(paddingValues.calculateTopPadding())) }
 
-                                    item {
-                                        PlaylistHeader(
-                                            isDownloading = uiState.isDownloading,
-                                            onDownloadPlaylist = playlistViewModel::downloadPlaylist,
-                                            onShufflePlaylist = playlistViewModel::shufflePlaylist,
-                                            onPlayPlaylist = playlistViewModel::playPlaylist,
-                                            onDeleteDownloadPlaylist = {
-                                                playlistViewModel.deleteLocalPlaylist(
-                                                    context
-                                                )
-                                            },
+                                item {
+                                    PlaylistHeader(
+                                        isDownloading = uiState.isDownloading,
+                                        onDownloadPlaylist = playlistViewModel::downloadPlaylist,
+                                        onShufflePlaylist = playlistViewModel::shufflePlaylist,
+                                        onPlayPlaylist = playlistViewModel::playPlaylist,
+                                        onDeleteDownloadPlaylist = {
+                                            playlistViewModel.deleteLocalPlaylist(
+                                                context
+                                            )
+                                        },
 
-                                            onDeletePlaylist = {
-                                                playlistViewModel.deletePlaylist(
-                                                    onBack
-                                                )
-                                            },
-                                            onRemoveFromLibrary = {
-                                                playlistViewModel.removeFromLibrary(
-                                                    onBack
-                                                )
-                                            },
-                                            onCancelDownload = playlistViewModel::cancelDownload,
-                                            onUnhidePlaylist = playlistViewModel::unhidePlaylist,
-                                            onHidePlaylist = { playlistViewModel.hidePlaylist(onBack) },
-                                            onStartMix = {
-                                                val playlistId = playlistInfo.info.id
-                                                if (playlistId.isNotBlank()) {
-                                                    PlayerManager.playPlaylistMix(playlistId)
-                                                } else if (playlistInfo.songs.isNotEmpty()) {
-                                                    PlayerManager.playMix(playlistInfo.songs.first())
-                                                }
-                                            },
-                                            isLoading = uiState.screenState is ScreenState.Loading,
-                                            playlist = playlistInfo,
-                                            optionsExtended = uiState.optionsExtended,
-                                            onOptionsExtendedChange = playlistViewModel::setOptionsExtended
-                                        )
-                                    }
-
-                                    if (uiState.screenState !is ScreenState.Loading) {
-                                        if (playlistInfo.songs.isNotEmpty()) {
-                                            val filteredSongs = if (uiState.searchQuery.isBlank()) {
-                                                songs
-                                            } else {
-                                                songs.filter { song ->
-                                                    song.title.contains(
-                                                        uiState.searchQuery,
-                                                        ignoreCase = true
-                                                    ) ||
-                                                            song.artists.contains(
-                                                                uiState.searchQuery,
-                                                                ignoreCase = true
-                                                            )
-                                                }
+                                        onDeletePlaylist = {
+                                            playlistViewModel.deletePlaylist(
+                                                onBack
+                                            )
+                                        },
+                                        onRemoveFromLibrary = {
+                                            playlistViewModel.removeFromLibrary(
+                                                onBack
+                                            )
+                                        },
+                                        onCancelDownload = playlistViewModel::cancelDownload,
+                                        onUnhidePlaylist = playlistViewModel::unhidePlaylist,
+                                        onHidePlaylist = { playlistViewModel.hidePlaylist(onBack) },
+                                        onStartMix = {
+                                            val playlistId = playlistInfo.info.id
+                                            if (playlistId.isNotBlank()) {
+                                                PlayerManager.playPlaylistMix(playlistId)
+                                            } else if (playlistInfo.songs.isNotEmpty()) {
+                                                PlayerManager.playMix(playlistInfo.songs.first())
                                             }
+                                        },
+                                        isLoading = uiState.screenState is ScreenState.Loading,
+                                        playlist = playlistInfo,
+                                        optionsExtended = uiState.optionsExtended,
+                                        onOptionsExtendedChange = playlistViewModel::setOptionsExtended
+                                    )
+                                }
 
-                                            if (uiState.searchQuery.isNotBlank() && filteredSongs.isEmpty()) {
-                                                item {
-                                                    Text(
-                                                        text = stringResource(R.string.no_results),
-                                                        textAlign = TextAlign.Center,
-                                                        modifier = Modifier
-                                                            .fillMaxWidth()
-                                                            .padding(32.dp)
-                                                    )
-                                                }
-                                            }
-
-                                            items(
-                                                items = filteredSongs,
-                                                key = { song ->
-                                                    song.uid
-                                                }
-                                            ) { song ->
-                                                SongListItem(
-                                                    song,
-                                                    isCurrentSong = song.youtubeId == currentSongId,
-                                                    onPress = {
-                                                        PlayerManager.requestPlayerOpen()
-                                                        playlistViewModel.playPlaylist(song)
-                                                    },
-                                                    playNext = {
-                                                        PlayerManager.addNext(song)
-                                                    },
-                                                    addToQueue = {
-                                                        PlayerManager.addToQueue(song)
-                                                    },
-                                                    download = {
-                                                        playlistViewModel.downloadSong(song)
-                                                    },
-                                                    deleteDownload = {
-                                                        playlistViewModel.deleteSongDownload(song)
-                                                        playlistViewModel.refreshPlaylistInfo()
-                                                                     },
-                                                    addToPlaylist = if (isLoggedIn) {
-                                                        { addToPlaylistSong = song }
-                                                    } else {
-                                                        null
-                                                    },
-                                                    removeFromPlaylist = if (isLoggedIn && playlistViewModel.isUserEditablePlaylist) {
-                                                        { songToRemove = song }
-                                                    } else {
-                                                        null
-                                                    },
-                                                    startMix = {
-                                                        PlayerManager.requestPlayerOpen()
-                                                        PlayerManager.playMix(song)
-                                                    }
-                                                )
-                                            }
+                                if (uiState.screenState !is ScreenState.Loading) {
+                                    if (playlistInfo.songs.isNotEmpty()) {
+                                        val filteredSongs = if (uiState.searchQuery.isBlank()) {
+                                            songs
                                         } else {
-                                            item {
+                                            songs.filter { song ->
+                                                song.title.contains(
+                                                    uiState.searchQuery,
+                                                    ignoreCase = true
+                                                ) ||
+                                                        song.artists.contains(
+                                                            uiState.searchQuery,
+                                                            ignoreCase = true
+                                                        )
+                                            }
+                                        }
 
+                                        if (uiState.searchQuery.isNotBlank() && filteredSongs.isEmpty()) {
+                                            item {
                                                 Text(
-                                                    stringResource(R.string.empty_playlist),
+                                                    text = stringResource(R.string.no_results),
                                                     textAlign = TextAlign.Center,
                                                     modifier = Modifier
                                                         .fillMaxWidth()
@@ -336,56 +279,111 @@ fun PlaylistScreen(
                                                 )
                                             }
                                         }
+
+                                        items(
+                                            items = filteredSongs,
+                                            key = { song ->
+                                                song.uid
+                                            }
+                                        ) { song ->
+                                            SongListItem(
+                                                song,
+                                                isCurrentSong = song.youtubeId == currentSongId,
+                                                onPress = {
+                                                    PlayerManager.requestPlayerOpen()
+                                                    playlistViewModel.playPlaylist(song)
+                                                },
+                                                playNext = {
+                                                    PlayerManager.addNext(song)
+                                                },
+                                                addToQueue = {
+                                                    PlayerManager.addToQueue(song)
+                                                },
+                                                download = {
+                                                    playlistViewModel.downloadSong(song)
+                                                },
+                                                deleteDownload = {
+                                                    playlistViewModel.deleteSongDownload(song)
+                                                    playlistViewModel.refreshPlaylistInfo()
+                                                },
+                                                addToPlaylist = if (isLoggedIn) {
+                                                    { addToPlaylistSong = song }
+                                                } else {
+                                                    null
+                                                },
+                                                removeFromPlaylist = if (isLoggedIn && playlistViewModel.isUserEditablePlaylist) {
+                                                    { songToRemove = song }
+                                                } else {
+                                                    null
+                                                },
+                                                startMix = {
+                                                    PlayerManager.requestPlayerOpen()
+                                                    PlayerManager.playMix(song)
+                                                }
+                                            )
+                                        }
+                                    } else {
+                                        item {
+
+                                            Text(
+                                                stringResource(R.string.empty_playlist),
+                                                textAlign = TextAlign.Center,
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(32.dp)
+                                            )
+                                        }
                                     }
                                 }
                             }
+                        }
 
-                            if (uiState.screenState is ScreenState.Loading) {
-                                val totalCount = playlistInfo.info.songCount
-                                val targetFraction =
-                                    if (totalCount != null && totalCount > 0) {
-                                        (uiState.loadedSongsCount.toFloat() / totalCount)
-                                            .coerceIn(0f, 1f)
-                                    } else {
-                                        null
-                                    }
-                                val animatedFraction by animateFloatAsState(
-                                    targetValue = targetFraction ?: 0f,
-                                    animationSpec = tween(durationMillis = 600)
-                                )
-                                LoadingAnimation(
-                                    progress = targetFraction?.let { { animatedFraction } }
-                                )
-                            }
+                        if (uiState.screenState is ScreenState.Loading) {
+                            val totalCount = playlistInfo.info.songCount
+                            val targetFraction =
+                                if (totalCount != null && totalCount > 0) {
+                                    (uiState.loadedSongsCount.toFloat() / totalCount)
+                                        .coerceIn(0f, 1f)
+                                } else {
+                                    null
+                                }
+                            val animatedFraction by animateFloatAsState(
+                                targetValue = targetFraction ?: 0f,
+                                animationSpec = tween(durationMillis = 600)
+                            )
+                            LoadingAnimation(
+                                progress = targetFraction?.let { { animatedFraction } }
+                            )
                         }
                     }
                 }
             }
-
         }
 
-        addToPlaylistSong?.let { song ->
-            AddToPlaylistBottomSheet(
-                song = song,
-                application = application,
-                onClose = { addToPlaylistSong = null },
-                onStateChanged = {
-                    playlistViewModel.refreshPlaylistInfo()
-                    sharedViewModel.requestPlaylistRefresh()
-                },
-            )
-        }
-
-        songToRemove?.let { song ->
-            ConfirmDialog(
-                title = stringResource(R.string.remove_from_playlist),
-                text = stringResource(R.string.remove_song_from_playlist_confirm_text),
-                onConfirm = {
-                    playlistViewModel.removeSongFromPlaylist(song)
-                    songToRemove = null
-                },
-                onDismiss = { songToRemove = null }
-            )
-        }
     }
+
+    addToPlaylistSong?.let { song ->
+        AddToPlaylistBottomSheet(
+            song = song,
+            application = application,
+            onClose = { addToPlaylistSong = null },
+            onStateChanged = {
+                playlistViewModel.refreshPlaylistInfo()
+                sharedViewModel.requestPlaylistRefresh()
+            },
+        )
+    }
+
+    songToRemove?.let { song ->
+        ConfirmDialog(
+            title = stringResource(R.string.remove_from_playlist),
+            text = stringResource(R.string.remove_song_from_playlist_confirm_text),
+            onConfirm = {
+                playlistViewModel.removeSongFromPlaylist(song)
+                songToRemove = null
+            },
+            onDismiss = { songToRemove = null }
+        )
+    }
+
 }
