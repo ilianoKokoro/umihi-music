@@ -13,10 +13,14 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -76,6 +80,10 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                // TEMP fix for horizontal insets for accessibility. Is a bit ugly but its easy for now
+                .windowInsetsPadding(
+                    WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+                )
                 .padding(paddingValues)
         ) {
 
@@ -133,7 +141,9 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                                 onPlaylistPressed = { playlist ->
                                     backStack.add(PlaylistScreenKey(playlistInfo = playlist))
                                 },
+                                openSettings = { backStack.add(SettingsScreenKey) },
                                 onLoginPressed = { backStack.add(AuthScreenKey) },
+                                miniPlayerBottomPadding = miniPlayerBottomPadding,
                                 application = app
                             )
                         }
@@ -142,8 +152,10 @@ fun NavigationRoot(modifier: Modifier = Modifier) {
                             SettingsScreen(
                                 sharedViewModel = sharedViewModel,
                                 openAuthScreen = { backStack.add(AuthScreenKey) },
-                                application = app
-                            )
+                                application = app,
+                                onBack = backStack::safePop,
+
+                                )
                         }
 
                         is PlaylistScreenKey -> NavEntry(key) {

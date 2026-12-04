@@ -41,7 +41,8 @@ fun rememberScreenUiConfig(current: NavKey): ScreenUiConfig {
             )
 
             SettingsScreenKey -> ScreenUiConfig(
-                selectedTab = SettingsScreenKey
+                showBottomBar = false,
+                showMiniPlayer = true
             )
 
             is PlaylistScreenKey -> ScreenUiConfig(

@@ -18,7 +18,6 @@ import ca.ilianokokoro.umihi.music.models.Playlist
 import ca.ilianokokoro.umihi.music.models.PlaylistDownloadState
 import ca.ilianokokoro.umihi.music.models.PlaylistInfo
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
-import ca.ilianokokoro.umihi.music.models.enums.PlaylistDisplay
 import ca.ilianokokoro.umihi.music.models.enums.Privacy
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -291,15 +290,16 @@ class HomeViewModel(private val application: Application) : AndroidViewModel(app
         }
     }
 
-    fun setPlaylistDisplay(playlistDisplay: PlaylistDisplay) {
+    fun cyclePlaylistDisplay() {
+        val nextPlaylistDisplay = _uiState.value.playlistDisplay.next()
         _uiState.update { currentState ->
-            currentState.copy(playlistDisplay = playlistDisplay)
+            currentState.copy(playlistDisplay = nextPlaylistDisplay)
         }
 
         viewModelScope.launch {
             datastoreRepository.save(
                 DatastoreRepository.PreferenceKeys.PLAYLIST_DISPLAY,
-                playlistDisplay.name
+                nextPlaylistDisplay.name
             )
         }
     }

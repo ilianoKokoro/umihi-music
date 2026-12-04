@@ -12,14 +12,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -38,6 +35,7 @@ import ca.ilianokokoro.umihi.music.extensions.folderDisplayPath
 import ca.ilianokokoro.umihi.music.models.enums.ThemeMode
 import ca.ilianokokoro.umihi.music.ui.components.ErrorMessage
 import ca.ilianokokoro.umihi.music.ui.components.LoadingAnimation
+import ca.ilianokokoro.umihi.music.ui.components.ScreenHeader
 import ca.ilianokokoro.umihi.music.ui.components.StatusBarWrapper
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.CacheSizeInputBottomSheet
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.DiagnosticsLogBottomSheet
@@ -75,13 +73,13 @@ import ca.ilianokokoro.umihi.music.ui.screens.settings.components.SettingsSectio
 @Composable
 fun SettingsScreen(
     openAuthScreen: () -> Unit,
+    onBack: () -> Unit,
     application: Application,
     sharedViewModel: SharedViewModel,
     settingsViewModel: SettingsViewModel = viewModel(
         factory = SettingsViewModel.Factory(sharedViewModel, application)
     )
 ) {
-    val context = LocalContext.current
     val uiState = settingsViewModel.uiState.collectAsStateWithLifecycle().value
 
     // Refresh when returning to the screen
@@ -135,13 +133,7 @@ fun SettingsScreen(
                             ),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.settings),
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-
-
+                        ScreenHeader(title = stringResource(R.string.settings), onBack = onBack)
                         SettingsSection(
                             title = stringResource(R.string.app_info)
                         ) {

@@ -22,6 +22,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
@@ -36,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -74,8 +74,11 @@ fun SearchScreen(
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
 
-    val scrollBehavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
-    val searchBarColors = SearchBarDefaults.appBarWithSearchColors()
+    val searchBarColors = SearchBarDefaults.appBarWithSearchColors(
+        appBarContainerColor = MaterialTheme.colorScheme.background,
+        scrolledAppBarContainerColor = MaterialTheme.colorScheme.background,
+        scrolledSearchBarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+    )
 
     LaunchedEffect(textFieldState.text) {
         searchViewModel.onSearchFieldChange(textFieldState.text.toString())
@@ -125,14 +128,12 @@ fun SearchScreen(
                     }
                 }
             },
+            modifier = Modifier.fillMaxWidth()
         )
     }
-
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             AppBarWithSearch(
-                scrollBehavior = scrollBehavior,
                 state = searchBarState,
                 colors = searchBarColors,
                 inputField = inputField,
