@@ -200,4 +200,5 @@
     <string name="discord_setting_item_subtitle">Converse com a comunidade e obtenha suporte</string>
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Ver o código-fonte, reportar problemas e dar ao repositório uma estrela se você curti-lo</string>
+    <string name="song_unavailable_message">Song unavailable</string>
 </resources>
