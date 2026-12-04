@@ -200,5 +200,5 @@
     <string name="discord_setting_item_subtitle">Общайтесь с сообществом и получите поддержку</string>
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Просматривайте исходный код, задавайте вопросы и задавайте звезду репозитория, если она вам нравится</string>
-    <string name="song_unavailable_message">Song unavailable</string>
+    <string name="song_unavailable_message">Песня недоступна</string>
 </resources>
