@@ -196,4 +196,9 @@
     <string name="database_desctruction_text">Это обновление изменило способ хранения некоторых данных, поэтому ваши локальные данные о загрузках были сброшены. Загруженные файлы всё еще находятся на вашем устройстве.\n\nНажмите кнопку загрузить в загруженных плейлистах, чтобы восстановить их. Существующие файлы будут обнаружены и использованы повторно, поэтому ничего не будет загружаться снова.</string>
     <string name="lyrics">Текст песни</string>
     <string name="no_lyrics_found">Текст песни не найден</string>
+    <string name="discord_setting_item_title">Присоединиться к Discord</string>
+    <string name="discord_setting_item_subtitle">Общайтесь с сообществом и получите поддержку</string>
+    <string name="github_setting_item_title">GitHub repository</string>
+    <string name="github_setting_item_subtitle">Просматривайте исходный код, задавайте вопросы и задавайте звезду репозитория, если она вам нравится</string>
+    <string name="song_unavailable_message">Песня недоступна</string>
 </resources>

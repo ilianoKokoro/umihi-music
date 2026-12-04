@@ -196,4 +196,9 @@
     <string name="database_desctruction_text">Tämä päivitys on muuttunut, miten joitakin tietoja tallennetaan, joten paikalliset lataustiedot on nollattu. Ladattu tiedostot ovat edelleen laitteellasi.\n\nPaina ladattavien soittolistojen latauspainiketta palauttaaksesi ne. Olemassa olevat tiedostot havaitaan ja niitä käytetään uudelleen, joten mitään ei enää ladata.</string>
     <string name="lyrics">Sanoitukset</string>
     <string name="no_lyrics_found">Sanoituksia ei löytynyt</string>
+    <string name="discord_setting_item_title">Liity Discordiin</string>
+    <string name="discord_setting_item_subtitle">Keskustele yhteisön kanssa ja saa tukea</string>
+    <string name="github_setting_item_title">GitHub repository</string>
+    <string name="github_setting_item_subtitle">Tarkastele lähdekoodia, raportoi ongelmia ja anna repolle tähti, jos nautit siitä</string>
+    <string name="song_unavailable_message">Kappale ei käytettävissä</string>
 </resources>

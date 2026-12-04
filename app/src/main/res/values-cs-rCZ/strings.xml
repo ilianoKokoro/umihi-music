@@ -196,4 +196,9 @@
     <string name="database_desctruction_text">Tato aktualizace se změnila, jak jsou uložena některá data, takže data o stahování byla obnovena. Stažené soubory jsou stále na vašem zařízení.\n\nStiskněte tlačítko ke stažení na stažených seznamech skladeb pro jejich obnovení. Stávající soubory budou rozpoznány a znovu použity, takže nic nebude znovu staženo.</string>
     <string name="lyrics">Texty</string>
     <string name="no_lyrics_found">Nenalezeny žádné texty</string>
+    <string name="discord_setting_item_title">Připojte se k Discordu</string>
+    <string name="discord_setting_item_subtitle">Chatujte s komunitou a získejte podporu</string>
+    <string name="github_setting_item_title">GitHub repository</string>
+    <string name="github_setting_item_subtitle">Zobrazit zdrojový kód, nahlásit problémy a dát repozitáři hvězdičku, pokud se vám to líbí</string>
+    <string name="song_unavailable_message">Skladba není k dispozici</string>
 </resources>
