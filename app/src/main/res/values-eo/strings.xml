@@ -200,4 +200,5 @@
     <string name="discord_setting_item_subtitle">Chat with da community n get suppowt :3</string>
     <string name="github_setting_item_title">GitHub wepositowy</string>
     <string name="github_setting_item_subtitle">View da souwce code, wepowt issues, n give da wepo a staw if you enjoy it :3</string>
+    <string name="song_unavailable_message">Song unavailable</string>
 </resources>
