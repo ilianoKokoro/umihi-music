@@ -30,6 +30,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.CacheBitmapLoader
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import ca.ilianokokoro.umihi.music.R
 import ca.ilianokokoro.umihi.music.core.ApiResult
 import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.cache.ExoCache
@@ -41,6 +42,7 @@ import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.data.repositories.PlaylistRepository
 import ca.ilianokokoro.umihi.music.data.repositories.SongRepository
 import ca.ilianokokoro.umihi.music.extensions.cappedTo
+import ca.ilianokokoro.umihi.music.extensions.isAvailable
 import ca.ilianokokoro.umihi.music.models.PlaybackAudioInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -165,6 +167,11 @@ class PlaybackService : MediaLibraryService() {
                 mediaItem: MediaItem?,
                 reason: Int
             ) {
+                if (mediaItem != null && !mediaItem.isAvailable) {
+                    skipToNextAvailableItem()
+                    return
+                }
+
                 PlayerManager.updatePlaybackInfo(PlaybackAudioInfo())
                 updateCurrentMediaItemThumbnail(mediaItem)
                 val songId = mediaItem?.mediaId ?: return
@@ -181,14 +188,10 @@ class PlaybackService : MediaLibraryService() {
             }
 
             override fun onPlayerError(error: PlaybackException) {
-
-
-                if (player.hasNextMediaItem()) {
-                    player.seekToNext()
-                    player.prepare()
-                } else {
-                    player.stop()
-                }
+                printe(
+                    message = "Playback error: ${error.errorCodeName} (${error.errorCode})",
+                    exception = error
+                )
 
                 Toast.makeText(applicationContext, error.message, Toast.LENGTH_LONG).show()
             }
@@ -336,6 +339,42 @@ class PlaybackService : MediaLibraryService() {
         super.onDestroy()
     }
 
+    private fun skipToNextAvailableItem() {
+        Toast.makeText(
+            applicationContext,
+            getString(R.string.song_unavailable_message), Toast.LENGTH_SHORT
+        ).show()
+
+        val itemCount = player.mediaItemCount
+        if (itemCount == 0) {
+            return
+        }
+
+        val startIndex = player.currentMediaItemIndex.coerceAtLeast(0)
+        val wrapAround = player.repeatMode == Player.REPEAT_MODE_ALL
+        var index = startIndex
+
+        repeat(itemCount) {
+            index += 1
+            if (index >= itemCount) {
+                if (!wrapAround) {
+                    player.stop()
+                    return
+                }
+                index = 0
+            }
+
+            if (player.getMediaItemAt(index).isAvailable) {
+                player.seekTo(index, C.TIME_UNSET)
+                player.prepare()
+                return
+            }
+
+        }
+
+        player.stop()
+    }
+
     private fun updateCurrentMediaItemThumbnail(mediaItem: MediaItem?) {
         if (mediaItem == null) {
             return
@@ -431,7 +470,6 @@ class PlaybackService : MediaLibraryService() {
 
 @OptIn(UnstableApi::class)
 private class AlwaysAvailableSkipCommandsPlayer(player: Player) : ForwardingPlayer(player) {
-
     override fun getAvailableCommands(): Player.Commands {
         return super.getAvailableCommands().buildUpon()
             .add(COMMAND_SEEK_TO_NEXT)

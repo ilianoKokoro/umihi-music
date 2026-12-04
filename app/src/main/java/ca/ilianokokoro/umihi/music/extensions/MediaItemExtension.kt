@@ -12,6 +12,10 @@ import ca.ilianokokoro.umihi.music.models.Song
 val MediaMetadata.isLiked: Boolean
     get() = (userRating as? HeartRating)?.isHeart == true
 
+val MediaItem?.isAvailable: Boolean
+    get() = this?.mediaMetadata?.extras?.getBoolean(Constants.ExoPlayer.SongMetadata.PLAYABLE)
+        ?: true
+
 @OptIn(UnstableApi::class)
 fun MediaItem?.toSong(): Song {
     val extras = this?.mediaMetadata?.extras
@@ -24,6 +28,6 @@ fun MediaItem?.toSong(): Song {
         duration = extras?.getString(Constants.ExoPlayer.SongMetadata.DURATION).toStringOrEmpty(),
         isExplicit = extras?.getLong(MediaConstants.EXTRAS_KEY_IS_EXPLICIT) == MediaConstants.EXTRAS_VALUE_ATTRIBUTE_PRESENT,
         isLiked = this?.mediaMetadata?.isLiked,
-        isAvailable = extras?.getBoolean(Constants.ExoPlayer.SongMetadata.PLAYABLE) ?: true
+        isAvailable = isAvailable
     )
 }
