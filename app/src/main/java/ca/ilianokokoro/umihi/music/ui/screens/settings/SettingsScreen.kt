@@ -20,6 +20,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -52,7 +53,9 @@ import ca.ilianokokoro.umihi.music.ui.icons.cloud_download
 import ca.ilianokokoro.umihi.music.ui.icons.cloud_off
 import ca.ilianokokoro.umihi.music.ui.icons.dark_mode
 import ca.ilianokokoro.umihi.music.ui.icons.delete
+import ca.ilianokokoro.umihi.music.ui.icons.discord
 import ca.ilianokokoro.umihi.music.ui.icons.folder
+import ca.ilianokokoro.umihi.music.ui.icons.github
 import ca.ilianokokoro.umihi.music.ui.icons.history
 import ca.ilianokokoro.umihi.music.ui.icons.image
 import ca.ilianokokoro.umihi.music.ui.icons.info
@@ -97,6 +100,7 @@ fun SettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val uriHandler = LocalUriHandler.current
     val folderPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocumentTree()
     ) { uri -> settingsViewModel.onDownloadFolderPicked(uri) }
@@ -157,7 +161,22 @@ fun SettingsScreen(
                             leadingIcon = info,
                             onClick = { }
                         )
+                        SettingSpacer()
+                        SettingsItem(
+                            title = stringResource(R.string.github_setting_item_title),
+                            subtitle = stringResource(R.string.github_setting_item_subtitle),
+                            leadingIcon = github,
+                            onClick = { runCatching { uriHandler.openUri(Constants.Url.Github.REPO) } }
+                        )
+                        SettingSpacer()
+                        SettingsItem(
+                            title = stringResource(R.string.discord_setting_item_title),
+                            subtitle = stringResource(R.string.discord_setting_item_subtitle),
+                            leadingIcon = discord,
+                            onClick = { runCatching { uriHandler.openUri(Constants.Url.DISCORD_INVITE) } }
+                        )
                     }
+
 
                     if (BuildConfig.BUILD_TYPE == DiagnosticLog.DIAGNOSTIC_BUILD_TYPE) {
                         SettingsSection(

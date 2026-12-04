@@ -14,18 +14,20 @@ object Constants {
         const val DISCORD_INVITE = "https://discord.gg/mSPeHS5cF6"
 
         object Github {
+            const val REPO = "https://github.com/ilianoKokoro/umihi-music"
+
             object Beta {
                 const val API =
                     "https://api.github.com/repos/ilianoKokoro/umihi-music/releases/tags/beta"
                 const val DOWNLOAD =
-                    "https://github.com/ilianoKokoro/umihi-music/releases/download/beta/UmihiMusic.apk"
+                    "${REPO}/releases/download/beta/UmihiMusic.apk"
             }
 
             object Release {
                 const val API =
                     "https://api.github.com/repos/ilianoKokoro/umihi-music/releases/latest"
                 const val DOWNLOAD =
-                    "https://github.com/ilianoKokoro/umihi-music/releases/latest/download/UmihiMusic.apk"
+                    "${REPO}/releases/latest/download/UmihiMusic.apk"
 
             }
         }
