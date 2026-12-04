@@ -200,4 +200,5 @@
     <string name="discord_setting_item_subtitle">Vorbește cu comunitatea și obține sprijin</string>
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Vezi codul sursă, raportează probleme și dă repozitoriului o stea dacă îți place</string>
+    <string name="song_unavailable_message">Song unavailable</string>
 </resources>
