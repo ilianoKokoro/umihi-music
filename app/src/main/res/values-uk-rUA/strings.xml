@@ -196,8 +196,8 @@
     <string name="database_desctruction_text">Це оновлення змінилося як деякі дані зберігаються, тому ваші локальні завантаження були скинуті. Ваші завантажені файли все ще на вашому пристрої.\n\nНатисніть на кнопку завантаження у завантажених плейлістах, щоб відновити їх. Існуючі файли будуть виявлені і повторно використані, тому ніщо не буде завантажено ще раз.</string>
     <string name="lyrics">Тексти пісень</string>
     <string name="no_lyrics_found">Слова не знайдені</string>
-    <string name="discord_setting_item_title">Join the Discord</string>
-    <string name="discord_setting_item_subtitle">Chat with the community and get support</string>
+    <string name="discord_setting_item_title">Приєднатися до Discord</string>
+    <string name="discord_setting_item_subtitle">Спілкуйтеся зі спільнотою та отримуйте підтримку</string>
     <string name="github_setting_item_title">GitHub repository</string>
-    <string name="github_setting_item_subtitle">View the source code, report issues, and give the repo a star if you enjoy it</string>
+    <string name="github_setting_item_subtitle">Перегляньте вихідний код, повідомте про проблеми та зазначте зірку, якщо вам подобається цей код</string>
 </resources>
