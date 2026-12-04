@@ -196,8 +196,8 @@
     <string name="database_desctruction_text">Pembaharuan ini mengganti sebagian dari cara data tersimpan. Jadi, data unduhan lokal telah dihapus. File unduhan anda tetap ada di perangkat anda.\n\n tekan tombol unduh di playlist yang sudah terunduh untuk memulihkannya. File yang sudah ada akan terdeteksi dan terpakai ulang, jadi tidak ada file yang akan terunduh ulang.</string>
     <string name="lyrics">Lirik</string>
     <string name="no_lyrics_found">Tidak ada lirik</string>
-    <string name="discord_setting_item_title">Join the Discord</string>
-    <string name="discord_setting_item_subtitle">Chat with the community and get support</string>
-    <string name="github_setting_item_title">GitHub repository</string>
-    <string name="github_setting_item_subtitle">View the source code, report issues, and give the repo a star if you enjoy it</string>
+    <string name="discord_setting_item_title">Join komunitas Discord</string>
+    <string name="discord_setting_item_subtitle">Chat dengan komunitas dan dapat bantuan</string>
+    <string name="github_setting_item_title">Repository GitHub</string>
+    <string name="github_setting_item_subtitle">Lihat kode sumber, laporkan masalah, dan berikan bintang kepada repository jika anda menikmati Umihi Music</string>
 </resources>
