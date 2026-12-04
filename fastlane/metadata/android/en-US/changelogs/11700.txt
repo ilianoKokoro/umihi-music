@@ -1,0 +1,11 @@
+Features:
+- Added list view in the home screen
+- Redesigned part of the layout
+- Migrated components to the new M3 Expressive versions
+- Tweaked player and miniplayer appearance
+- Added option to add to playlist from the player
+- Optimized app compilation (reduced Apk size)
+- Added option to delete individual song downloads
+- Added an indicator in the home screen for playlist download states
+Bug fixes:
+- Fixed send back to google not working
