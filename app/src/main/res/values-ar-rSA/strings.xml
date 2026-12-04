@@ -200,5 +200,5 @@
     <string name="discord_setting_item_subtitle">الدردشة مع المجتمع والحصول على الدعم</string>
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">عرض رمز المصدر، والإبلاغ عن المشكلات، وإعطاء المستودع نجمة إذا استمتعت به</string>
-    <string name="song_unavailable_message">Song unavailable</string>
+    <string name="song_unavailable_message">الأغنية غير متوفرة</string>
 </resources>
