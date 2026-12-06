@@ -609,16 +609,18 @@ object YoutubeDataExtractor {
             ?: obj["simpleText"]?.jsonPrimitive?.contentOrNull
     }
 
+
     fun extractTrackCount(runs: JsonArray?): Int? {
-        return runs
-            ?.getOrNull(2)
-            ?.safeObject()
-            ?.get("text")
-            ?.jsonPrimitive
-            ?.contentOrNull
-            ?.substringBefore(' ')
-            ?.filter(Char::isDigit)
-            ?.toIntOrNull()
+        val regex = Regex("""^(\d[\d,.\p{Zs}]*)\p{Zs}""")
+        return runs?.firstNotNullOfOrNull { run ->
+            run.safeObject()
+                ?.takeIf { it.keys == setOf("text") }
+                ?.get("text")?.jsonPrimitive?.contentOrNull
+                ?.let(regex::find)
+                ?.groupValues?.get(1)
+                ?.filter(Char::isDigit)
+                ?.toIntOrNull()
+        }
     }
 
     fun extractCreatedPlaylist(jsonString: String): PlaylistInfo? {
