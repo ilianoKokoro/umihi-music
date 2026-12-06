@@ -19,6 +19,7 @@
     <string name="error_details">Détails de l\'erreur</string>
     <string name="user_error_request">Veuillez signaler ce plantage en créant un ticket sur GitHub ou en publiant un message sur le Discord d\'Umihi Music. \nN\'oubliez pas d\'inclure les journaux accessibles via le bouton « Détails de l\'erreur ».</string>
     <string name="close">Fermer</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Copier les journaux</string>
     <string name="copied">Copié</string>
     <string name="view_details">Voir les détails</string>
