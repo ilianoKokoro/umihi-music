@@ -19,6 +19,7 @@
     <string name="error_details">エラーの詳細</string>
     <string name="user_error_request">GitHub 上で問題を作成するか、Umihi Music Discordに投稿して、このクラッシュを報告してください。\n「エラーの詳細」ボタンのログを必ず記載してください。</string>
     <string name="close">閉じる</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">ログをコピー</string>
     <string name="copied">コピーしました</string>
     <string name="view_details">詳細を表示</string>
