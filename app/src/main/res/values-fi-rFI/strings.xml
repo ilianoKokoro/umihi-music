@@ -19,6 +19,7 @@
     <string name="error_details">Virheen Tiedot</string>
     <string name="user_error_request">Ilmoita tästä kaatumisesta luomalla ongelma GitHubissa tai lähettämällä viestejä Umihi Music Discordiin.\nVarmista että sisällytät lokit virheen yksityiskohdista -painikkeesta.</string>
     <string name="close">Sulje</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Kopioi lokit</string>
     <string name="copied">Kopioitu</string>
     <string name="view_details">Näytä Yksityiskohdat</string>
