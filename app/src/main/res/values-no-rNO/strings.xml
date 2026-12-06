@@ -19,6 +19,7 @@
     <string name="error_details">Feildetaljer</string>
     <string name="user_error_request">Rapporter denne krasj ved å lage et problem på GitHub eller poste i Umihi Music Discord.\nSørg for å inkludere loggene fra knappen \'Feildetaljer\'.</string>
     <string name="close">Lukk</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Kopier logger</string>
     <string name="copied">Kopiert</string>
     <string name="view_details">Vis detaljer</string>
