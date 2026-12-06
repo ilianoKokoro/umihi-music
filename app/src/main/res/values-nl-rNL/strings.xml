@@ -19,6 +19,7 @@
     <string name="error_details">Fout details</string>
     <string name="user_error_request">Gelieve deze crash te melden door een probleem op GitHub aan te maken of in de Umihi Music Discord te posten.\nzorg ervoor dat de logs van de \'Foutdetails\' knop worden opgenomen.</string>
     <string name="close">Afsluiten</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Logboeken kopiëren</string>
     <string name="copied">Gekoppeld</string>
     <string name="view_details">Details bekijken</string>
