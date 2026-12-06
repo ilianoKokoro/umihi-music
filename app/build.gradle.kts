@@ -252,8 +252,4 @@ dependencies {
 
     // Document File API
     implementation(libs.androidx.documentfile)
-
-    // Haze for blur
-    implementation(libs.haze)
-    implementation(libs.haze.blur)
 }
