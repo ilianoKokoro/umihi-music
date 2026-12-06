@@ -128,4 +128,5 @@ data class AddToPlaylistOption(
     val title: String,
     val subtitle: String? = null,
     val thumbnailUrl: String? = null,
+    val containsSong: Boolean = false,
 )

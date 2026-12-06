@@ -1,6 +1,5 @@
 package ca.ilianokokoro.umihi.music.ui.components.song
 
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
@@ -53,17 +52,14 @@ fun SongListItem(
     var expanded by remember { mutableStateOf(false) }
 
     ListItem(
+        onClick = onPress,
         enabled = song.isAvailable,
+        onLongClick = { expanded = true },
         contentPadding = Constants.Ui.SongItems.PADDING,
         modifier = modifier
             .height(Constants.Ui.SongItems.ITEM_HEIGHT)
             .clip(
                 Constants.Ui.SongItems.CORNER_RADIUS
-            )
-            .combinedClickable(
-                enabled = song.isAvailable,
-                onClick = onPress,
-                onLongClick = { expanded = true }
             ),
         leadingContent = {
             Box(

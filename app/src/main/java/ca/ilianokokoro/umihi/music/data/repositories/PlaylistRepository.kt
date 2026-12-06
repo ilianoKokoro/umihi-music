@@ -180,16 +180,17 @@ class PlaylistRepository(application: Application) {
         song: Song,
         settings: UmihiSettings,
         currentlyContains: Boolean,
+        setVideoId: String? = song.setVideoId,
     ): Flow<ApiResult<Unit>> {
         return flow {
             emit(ApiResult.Loading)
             if (currentlyContains) {
-                val setVideoId = song.setVideoId
+                val targetSetVideoId = setVideoId
                     ?: playlistDataSource.findSetVideoId(playlistId, song.youtubeId, settings)
                 playlistDataSource.edit(
                     playlistId = playlistId,
                     settings = settings,
-                    videosToRemove = listOf(song.youtubeId to setVideoId),
+                    videosToRemove = listOf(song.youtubeId to targetSetVideoId),
                 )
             } else {
                 playlistDataSource.edit(

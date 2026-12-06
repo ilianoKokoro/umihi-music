@@ -1,10 +1,10 @@
 package ca.ilianokokoro.umihi.music.ui.components.bottomsheet.addtoplaylist
 
 import android.app.Application
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -15,10 +15,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -151,9 +151,6 @@ fun AddToPlaylistBottomSheet(
                             modifier = Modifier.padding(vertical = 32.dp)
                         )
                     } else {
-                        AddToPlaylistCreateRow(
-                            onClick = { createPlaylistOpen = true },
-                        )
                         if (screenState.options.isEmpty()) {
                             Text(
                                 text = stringResource(R.string.no_playlists_found),
@@ -163,7 +160,9 @@ fun AddToPlaylistBottomSheet(
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .padding(horizontal = 8.dp)
                                     .heightIn(max = 420.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 items(
                                     items = screenState.options,
@@ -192,8 +191,21 @@ fun AddToPlaylistBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 24.dp, end = 24.dp, top = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (uiState.screenState is AddToPlaylistScreenState.Success) {
+                        MaterialUButton(
+                            onClick = { createPlaylistOpen = true },
+                            text = stringResource(R.string.create_playlist),
+                            icon = add,
+                            iconContentDescription = stringResource(R.string.create_playlist),
+                            size = MaterialUButtonSize.Small,
+                            variant = MaterialUButtonVariant.Text,
+                            enabled = controlsEnabled,
+                        )
+                    }
+                    Spacer(modifier = Modifier.weight(1f))
                     MaterialUButton(
                         onClick = {
                             addToPlaylistViewModel.cancel()
@@ -249,20 +261,24 @@ private fun AddToPlaylistRow(
     onToggle: () -> Unit,
 ) {
     ListItem(
+        onClick = onToggle,
         modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onToggle),
+            .fillMaxWidth(),
+        shapes = ListItemDefaults.shapes(
+            shape = RoundedCornerShape(10.dp)
+        ),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
         leadingContent = option.thumbnailUrl?.let { url ->
             {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(48.dp)
                         .aspectRatio(1f)
                 ) {
                     SquareImage(
                         uri = url,
                         modifier = Modifier.matchParentSize(),
-                        cornerRadius = 4.dp,
+                        cornerRadius = 6.dp,
                     )
                 }
             }
@@ -274,53 +290,25 @@ private fun AddToPlaylistRow(
             )
         },
         colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
-        content = {
-            Column {
-                Text(
-                    text = option.title,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                option.subtitle?.let { subtitle ->
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-        },
-    )
-}
-
-@Composable
-private fun AddToPlaylistCreateRow(
-    onClick: () -> Unit,
-) {
-    ListItem(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick),
-        leadingContent = {
-            Icon(
-                imageVector = add,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        },
-        colors = ListItemDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
         ),
         content = {
             Text(
-                text = stringResource(R.string.create_playlist),
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
+                text = option.title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
+        },
+        supportingContent = option.subtitle?.let { subtitle ->
+            {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         },
     )
 }

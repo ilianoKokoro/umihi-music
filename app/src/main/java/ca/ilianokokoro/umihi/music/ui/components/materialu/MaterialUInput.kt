@@ -1,11 +1,11 @@
 package ca.ilianokokoro.umihi.music.ui.components.materialu
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -61,17 +61,22 @@ fun MaterialUInput(
             }
         },
 
-        trailingIcon = trailingIcon?.let {
+        trailingIcon = trailingIcon?.let { icon ->
             {
-                Icon(
-                    imageVector = it,
-                    contentDescription = null,
-                    modifier = if (onTrailingIconClick != null) {
-                        Modifier.clickable { onTrailingIconClick() }
-                    } else {
-                        Modifier
+                val onClick = onTrailingIconClick
+                if (onClick != null) {
+                    IconButton(onClick = onClick) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = null,
+                        )
                     }
-                )
+                } else {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                    )
+                }
             }
         },
 

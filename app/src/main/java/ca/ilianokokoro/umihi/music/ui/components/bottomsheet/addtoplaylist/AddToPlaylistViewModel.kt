@@ -188,18 +188,21 @@ class AddToPlaylistViewModel(
                     throw Exception(application.getString(R.string.failed_get_to_login_cookies))
                 }
 
-                current.pendingToggles.forEach { playlistId ->
-                    playlistRepository.toggleSongInPlaylist(
-                        playlistId = playlistId,
-                        song = song,
-                        settings = settings,
-                        currentlyContains = false,
-                    ).collect { apiResult ->
-                        if (apiResult is ApiResult.Error) {
-                            throw apiResult.exception
+                success.options
+                    .filter { current.isChecked(it) != it.containsSong }
+                    .forEach { option ->
+                        playlistRepository.toggleSongInPlaylist(
+                            playlistId = option.playlistId,
+                            song = song,
+                            settings = settings,
+                            currentlyContains = option.containsSong,
+                            setVideoId = null,
+                        ).collect { apiResult ->
+                            if (apiResult is ApiResult.Error) {
+                                throw apiResult.exception
+                            }
                         }
                     }
-                }
                 _uiState.update {
                     it.copy(
                         pendingToggles = emptySet(),
