@@ -19,6 +19,7 @@
     <string name="error_details">Detalii eroare</string>
     <string name="user_error_request">Vă rugăm să raportați acest crash creând o problemă pe GitHub sau postând pe Discord-ul Umihi Music Discord.\nAsigurați-vă că includeți jurnalele din butonul \'Detaliile erorii\'.</string>
     <string name="close">Inchide</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Copiază jurnalele</string>
     <string name="copied">Copiat</string>
     <string name="view_details">Vezi detalii</string>
