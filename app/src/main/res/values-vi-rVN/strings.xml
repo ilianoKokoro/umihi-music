@@ -19,6 +19,7 @@
     <string name="error_details">Chi tiết lỗi</string>
     <string name="user_error_request">Vui lòng báo cáo sự cố này bằng cách tạo vấn đề trên GitHub hoặc đăng bài trong kênh Discord của Umihi Music.\nHãy chắc chắn bao gồm nhật ký từ nút \'Chi tiết lỗi\'.</string>
     <string name="close">Đóng</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Sao chép nhật ký</string>
     <string name="copied">Đã sao chép</string>
     <string name="view_details">Xem Chi tiết</string>
