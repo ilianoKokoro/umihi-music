@@ -157,7 +157,7 @@ Thank you to all the people who helped translate Umihi Music
           <br />
           <sub><b>dsyncronized</b></sub></a>
         <br />
-        <sub><b>934 words</b></sub>
+        <sub><b>936 words</b></sub>
         <br /><sub><b><code title="Indonesian">id</code></b></sub>
       </td>
       <td align="center" valign="top">
@@ -167,7 +167,7 @@ Thank you to all the people who helped translate Umihi Music
           <br />
           <sub><b>(Ngoloc2k4)</b></sub></a>
         <br />
-        <sub><b>879 words</b></sub>
+        <sub><b>909 words</b></sub>
         <br /><sub><b><code title="Korean">ko</code></b>, <b><code title="Vietnamese">vi</code></b></sub>
       </td>
       <td align="center" valign="top">
@@ -203,7 +203,7 @@ Thank you to all the people who helped translate Umihi Music
           <br />
           <sub><b>Mickael81</b></sub></a>
         <br />
-        <sub><b>1056 words</b></sub>
+        <sub><b>1102 words</b></sub>
         <br /><sub><b><code title="French">fr</code></b></sub>
       </td>
       <td align="center" valign="top">
@@ -257,6 +257,14 @@ Thank you to all the people who helped translate Umihi Music
         <br /><sub><b><code title="Portuguese, Brazilian">pt-BR</code></b></sub>
       </td>
       <td align="center" valign="top">
+        <a href="https://crowdin.com/profile/NullGet"><img alt="logo" style="width: 48px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17847177/medium/7fe8d8498769ed2950ec8fb742aafac0.jpg" />
+          <br />
+          <sub><b>NullGet</b></sub></a>
+        <br />
+        <sub><b>61 words</b></sub>
+        <br /><sub><b><code title="Czech">cs</code></b>, <b><code title="Japanese">ja</code></b></sub>
+      </td>
+      <td align="center" valign="top">
         <a href="https://crowdin.com/profile/Smashik"><img alt="logo" style="width: 48px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/16846271/medium/c9f3394aa690c57089ee523b37b7fdc7.png" />
           <br />
           <sub><b>Smashik</b></sub></a>
@@ -282,6 +290,8 @@ Thank you to all the people who helped translate Umihi Music
         <sub><b>32 words</b></sub>
         <br /><sub><b><code title="Hebrew">he</code></b></sub>
       </td>
+    </tr>
+    <tr>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/corrigo"><img alt="logo" style="width: 48px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17457288/medium/ef9cc844691730917c6a23cf8a950089.jpg" />
           <br />
@@ -290,8 +300,6 @@ Thank you to all the people who helped translate Umihi Music
         <sub><b>29 words</b></sub>
         <br /><sub><b><code title="French">fr</code></b></sub>
       </td>
-    </tr>
-    <tr>
       <td align="center" valign="top">
         <a href="https://crowdin.com/profile/devbyben"><img alt="logo" style="width: 48px" src="https://crowdin-static.cf-downloads.crowdin.com/avatar/17895293/medium/e280352f89653b8a3a23c915a7da75eb.png" />
           <br />
