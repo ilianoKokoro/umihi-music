@@ -63,6 +63,7 @@ import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.addtoplaylist.AddTo
 import ca.ilianokokoro.umihi.music.ui.components.song.ExplicitBadge
 import ca.ilianokokoro.umihi.music.ui.icons.favorite
 import ca.ilianokokoro.umihi.music.ui.icons.favorite_border
+import ca.ilianokokoro.umihi.music.ui.icons.keyboard_arrow_down
 import ca.ilianokokoro.umihi.music.ui.icons.playlist_add
 import ca.ilianokokoro.umihi.music.ui.icons.share
 import ca.ilianokokoro.umihi.music.ui.screens.player.components.PlayerActionButtons
@@ -73,6 +74,7 @@ import ca.ilianokokoro.umihi.music.ui.screens.player.components.TopPlayer
 fun PlayerScreen(
     modifier: Modifier = Modifier,
     application: Application,
+    onCollapse: () -> Unit,
     playerViewModel: PlayerViewModel = viewModel(
         factory =
             PlayerViewModel.Factory(application = application)
@@ -96,23 +98,86 @@ fun PlayerScreen(
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) { paddingValues ->
-        if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            TopPlayer(
+                                currentSong = currentSong,
+                                isLyricsShown = uiState.lyricsShown,
+                                lyricsState = uiState.lyrics,
+                                positionMs = { playbackProgress.position.toLong() },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .weight(1f, fill = false)
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(horizontal = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                SongInfo(
+                                    song = currentSong,
+                                    isLoggedIn = uiState.isLoggedIn,
+                                    isLiked = uiState.isLiked,
+                                    isLiking = uiState.isLiking,
+                                    onToggleLike = playerViewModel::toggleLike,
+                                    onShare = {
+                                        currentSong?.let {
+                                            playerViewModel.shareSong(context, it)
+                                        }
+                                    },
+                                    onAddToPlaylist = {
+                                        currentSong?.let { addToPlaylistSong = it }
+                                    }
+                                )
+
+                                PlayerControlsSection(
+                                    uiState = uiState,
+                                    playerViewModel = playerViewModel
+                                )
+                            }
+                        }
+                    }
+
+                    PlayerActionButtonsSection(
+                        uiState = uiState,
+                        playerViewModel = playerViewModel,
+                        modifier = Modifier.padding(8.dp)
+                    )
+                }
+            } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly
                 ) {
                     Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(1f)
                     ) {
                         TopPlayer(
                             currentSong = currentSong,
@@ -120,115 +185,71 @@ fun PlayerScreen(
                             lyricsState = uiState.lyrics,
                             positionMs = { playbackProgress.position.toLong() },
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f, fill = false)
+                                .fillMaxHeight()
+                                .weight(1f)
                         )
+                    }
 
-                        Spacer(modifier = Modifier.height(8.dp))
-
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(1f)
+                            .padding(horizontal = 32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .verticalScroll(rememberScrollState())
-                                .padding(horizontal = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             SongInfo(
                                 song = currentSong,
                                 isLoggedIn = uiState.isLoggedIn,
                                 isLiked = uiState.isLiked,
                                 isLiking = uiState.isLiking,
+
                                 onToggleLike = playerViewModel::toggleLike,
                                 onShare = {
                                     currentSong?.let {
-                                        playerViewModel.shareSong(context, it)
+                                        playerViewModel.shareSong(
+                                            context,
+                                            it
+                                        )
                                     }
                                 },
                                 onAddToPlaylist = {
                                     currentSong?.let { addToPlaylistSong = it }
-                                }
+                                },
                             )
 
                             PlayerControlsSection(
                                 uiState = uiState,
-                                playerViewModel = playerViewModel
+                                playerViewModel = playerViewModel,
+                            )
+
+                            PlayerActionButtonsSection(
+                                uiState = uiState,
+                                playerViewModel = playerViewModel,
                             )
                         }
                     }
                 }
-
-                PlayerActionButtonsSection(
-                    uiState = uiState,
-                    playerViewModel = playerViewModel,
-                    modifier = Modifier.padding(8.dp)
-                )
             }
-        } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-            Row(
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceEvenly
+
+            FilledIconButton(
+                onClick = onCollapse,
+                shapes = IconButtonDefaults.shapes(),
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(8.dp),
+                colors = IconButtonDefaults.filledIconButtonColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    contentColor = MaterialTheme.colorScheme.onSurface,
+                ),
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .weight(1f)
-                ) {
-                    TopPlayer(
-                        currentSong = currentSong,
-                        isLyricsShown = uiState.lyricsShown,
-                        lyricsState = uiState.lyrics,
-                        positionMs = { playbackProgress.position.toLong() },
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .weight(1f)
-                    )
-                }
-
-                Box(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .weight(1f)
-                        .padding(horizontal = 32.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        modifier = Modifier.verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        SongInfo(
-                            song = currentSong,
-                            isLoggedIn = uiState.isLoggedIn,
-                            isLiked = uiState.isLiked,
-                            isLiking = uiState.isLiking,
-
-                            onToggleLike = playerViewModel::toggleLike,
-                            onShare = {
-                                currentSong?.let {
-                                    playerViewModel.shareSong(
-                                        context,
-                                        it
-                                    )
-                                }
-                            },
-                            onAddToPlaylist = {
-                                currentSong?.let { addToPlaylistSong = it }
-                            },
-                        )
-
-                        PlayerControlsSection(
-                            uiState = uiState,
-                            playerViewModel = playerViewModel,
-                        )
-
-                        PlayerActionButtonsSection(
-                            uiState = uiState,
-                            playerViewModel = playerViewModel,
-                        )
-                    }
-                }
+                Icon(
+                    imageVector = keyboard_arrow_down,
+                    contentDescription = stringResource(R.string.collapse_player),
+                )
             }
         }
     }

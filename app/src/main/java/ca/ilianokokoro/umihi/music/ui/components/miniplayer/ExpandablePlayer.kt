@@ -286,7 +286,10 @@ fun ExpandablePlayer(
                             .fillMaxSize()
                             .graphicsLayer { alpha = fullPlayerAlpha(progress) }
                     ) {
-                        PlayerScreen(application = application)
+                        PlayerScreen(
+                            application = application,
+                            onCollapse = { settle(PlayerAnchor.Collapsed, collapseSpec) },
+                        )
                     }
 
                     Box(
