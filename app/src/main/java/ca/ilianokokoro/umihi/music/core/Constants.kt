@@ -107,6 +107,11 @@ object Constants {
         const val THEME_MODE_KEY = "theme-mode"
         const val DOWNLOAD_LOCATION = "download-location"
         const val PLAYLIST_DISPLAY = "playlist-display"
+        const val RECENT_SONGS = "recent-songs"
+    }
+
+    object RecentSongs {
+        const val MAX_SIZE = 15
     }
 
     object Database {
