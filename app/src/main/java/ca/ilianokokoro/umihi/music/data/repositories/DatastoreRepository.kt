@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import ca.ilianokokoro.umihi.music.BuildConfig
 import ca.ilianokokoro.umihi.music.core.Constants
+import ca.ilianokokoro.umihi.music.core.cache.PlaylistCache
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper
 import ca.ilianokokoro.umihi.music.core.helpers.UmihiHelper.isNullOrInvalidId
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.APP_VOLUME
@@ -149,6 +150,7 @@ class DatastoreRepository(private val context: Context) {
     suspend fun logOut() {
         saveCookies(Cookies())
         saveDataSyncId("")
+        PlaylistCache.clear()
     }
 
     suspend fun saveDataSyncId(newId: String) {

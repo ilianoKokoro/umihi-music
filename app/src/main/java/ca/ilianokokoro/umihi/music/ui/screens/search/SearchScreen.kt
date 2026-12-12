@@ -232,7 +232,7 @@ fun SearchScreenContent(
                         itemsIndexed(
                             items = songs,
                             key = { _, song ->
-                                song.uid
+                                song.entryKey
                             }) { index, song ->
                             SongListItem(
                                 song = song,

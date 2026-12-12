@@ -160,7 +160,7 @@ fun AddToPlaylistBottomSheet(
                             LazyColumn(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(horizontal = 8.dp)
+                                    .padding(horizontal = 8.dp, vertical = 16.dp)
                                     .heightIn(max = 420.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {

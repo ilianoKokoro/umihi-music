@@ -95,6 +95,10 @@ data class Song(
     val isDownloadedOrUnavailable: Boolean
         get() = !isAvailable || downloaded
 
+
+    val entryKey: String
+        get() = setVideoId?.let { setVideoId -> "$youtubeId:$setVideoId" } ?: uid
+
     val fileName: String
         get() {
             val template = "$title - $artists [$youtubeId]"

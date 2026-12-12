@@ -283,7 +283,7 @@ fun PlaylistScreen(
                                         items(
                                             items = filteredSongs,
                                             key = { song ->
-                                                song.uid
+                                                song.entryKey
                                             }
                                         ) { song ->
                                             SongListItem(

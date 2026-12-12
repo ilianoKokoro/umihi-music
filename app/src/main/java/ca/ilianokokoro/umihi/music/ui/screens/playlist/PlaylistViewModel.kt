@@ -11,6 +11,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.work.WorkInfo
 import ca.ilianokokoro.umihi.music.R
 import ca.ilianokokoro.umihi.music.core.ApiResult
+import ca.ilianokokoro.umihi.music.core.cache.PlaylistCache
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printd
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
@@ -39,7 +40,9 @@ class PlaylistViewModel(
 
     private val _uiState = MutableStateFlow(
         PlaylistState(
-            screenState = ScreenState.Loading(playlistInfo)
+            screenState = PlaylistCache.get(playlistInfo.id)?.let { cachedPlaylist ->
+                ScreenState.Success(cachedPlaylist)
+            } ?: ScreenState.Loading(playlistInfo)
         )
     )
     val uiState = _uiState.asStateFlow()
@@ -105,6 +108,9 @@ class PlaylistViewModel(
                             currentState
                         }
                     }
+                    (_uiState.value.screenState as? ScreenState.Success)?.playlist?.let(
+                        PlaylistCache::put
+                    )
                 }
             }
 
@@ -225,6 +231,7 @@ class PlaylistViewModel(
                                     ApiResult.Loading -> ScreenState.Loading(playlistInfo)
                                     is ApiResult.Success -> {
                                         onBack()
+                                        PlaylistCache.remove(playlistInfo.id)
                                         sharedViewModel.markPlaylistDeleted(
                                             playlistInfo
                                         )
@@ -254,6 +261,7 @@ class PlaylistViewModel(
             downloadRepository.deleteSong(song)
         }
     }
+
     fun removeFromLibrary(onBack: () -> Unit) {
         viewModelScope.launch {
             try {
@@ -274,6 +282,7 @@ class PlaylistViewModel(
                                     ApiResult.Loading -> ScreenState.Loading(playlistInfo)
                                     is ApiResult.Success -> {
                                         onBack()
+                                        PlaylistCache.remove(playlistInfo.id)
                                         sharedViewModel.markPlaylistDeleted(
                                             playlistInfo
                                         )
@@ -323,6 +332,7 @@ class PlaylistViewModel(
             playlistRepository.hidePlaylist(info).collect { result ->
                 if (result is ApiResult.Success) {
                     onBack()
+                    PlaylistCache.remove(info.id)
                     sharedViewModel.requestPlaylistRefresh()
                 }
             }
@@ -396,6 +406,7 @@ class PlaylistViewModel(
                 currentState
             }
         }
+        (_uiState.value.screenState as? ScreenState.Success)?.playlist?.let(PlaylistCache::put)
     }
 
     private suspend fun getPlaylistInfoAsync() {
@@ -418,6 +429,7 @@ class PlaylistViewModel(
                 }
             ).collect { apiResult ->
                 _uiState.update { currentState ->
+                    val hasCachedSongs = currentState.screenState is ScreenState.Success
                     currentState.copy(
                         loadedSongsCount = when (apiResult) {
                             is ApiResult.Error -> currentState.loadedSongsCount
@@ -426,11 +438,19 @@ class PlaylistViewModel(
                         },
                         screenState = when (apiResult) {
                             is ApiResult.Error -> {
-                                ScreenState.Error(apiResult.exception)
+                                if (hasCachedSongs) {
+                                    currentState.screenState
+                                } else {
+                                    ScreenState.Error(apiResult.exception)
+                                }
                             }
 
                             ApiResult.Loading -> {
-                                ScreenState.Loading(playlistInfo)
+                                if (hasCachedSongs) {
+                                    currentState.screenState
+                                } else {
+                                    ScreenState.Loading(playlistInfo)
+                                }
                             }
 
                             is ApiResult.Success -> {
@@ -441,13 +461,18 @@ class PlaylistViewModel(
                         }
                     )
                 }
+                if (apiResult is ApiResult.Success) {
+                    PlaylistCache.put(apiResult.data)
+                }
             }
         } catch (ex: Exception) {
             printe(message = ex.toString(), exception = ex)
             _uiState.update {
-                _uiState.value.copy(
-                    screenState = ScreenState.Error(ex)
-                )
+                if (it.screenState is ScreenState.Success) {
+                    it
+                } else {
+                    it.copy(screenState = ScreenState.Error(ex))
+                }
             }
         }
 
