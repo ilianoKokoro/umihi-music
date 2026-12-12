@@ -14,17 +14,21 @@ import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import ca.ilianokokoro.umihi.music.R
 import ca.ilianokokoro.umihi.music.audio.PlaybackService
+import ca.ilianokokoro.umihi.music.core.ApiResult
 import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper
 import ca.ilianokokoro.umihi.music.data.datasources.SongDataSource
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
+import ca.ilianokokoro.umihi.music.data.repositories.PlaylistRepository
 import ca.ilianokokoro.umihi.music.extensions.toSong
 import ca.ilianokokoro.umihi.music.models.PlaybackAudioInfo
 import ca.ilianokokoro.umihi.music.models.Playlist
+import ca.ilianokokoro.umihi.music.models.PlaylistInfo
 import ca.ilianokokoro.umihi.music.models.Song
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -35,6 +39,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -105,6 +110,11 @@ object PlayerManager {
 
     private val _isMixLoading = MutableStateFlow(false)
     val isMixLoading: StateFlow<Boolean> = _isMixLoading.asStateFlow()
+
+    private val _isPreparingPlayback = MutableStateFlow(false)
+    val isPreparingPlayback: StateFlow<Boolean> = _isPreparingPlayback.asStateFlow()
+
+    private var preparePlaybackJob: Job? = null
 
     private var mixContinuationToken: String? = null
     private var appContext: Context? = null
@@ -238,7 +248,48 @@ object PlayerManager {
         controller.repeatMode = nextRepeatMode
     }
 
-    fun playPlaylist(playlist: Playlist, index: Int = 0) {
+    fun playPlaylist(
+        playlistInfo: PlaylistInfo,
+        startIndex: Int = 0,
+        shuffle: Boolean = false,
+        awaitFullPlaylist: (suspend () -> Playlist?)? = null,
+    ) {
+        preparePlaybackJob?.cancel()
+
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            _isPreparingPlayback.value = true
+            try {
+                val playlist = awaitFullPlaylist?.invoke()
+                    ?: loadFullPlaylist(playlistInfo)
+                    ?: error("Could not load playlist ${playlistInfo.id}")
+
+                withContext(Dispatchers.Main.immediate) {
+                    val songs = if (shuffle) {
+                        playlist.songs.shuffled()
+                    } else {
+                        playlist.songs
+                    }
+                    startPlaylistQueue(playlist.copy(songs = songs), startIndex)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                LogHelper.printe(message = "Failed to load playlist for playback", exception = e)
+                withContext(Dispatchers.Main.immediate) {
+                    toast(R.string.playlist_load_failed, Toast.LENGTH_LONG)
+                }
+            } finally {
+                if (preparePlaybackJob == coroutineContext[Job]) {
+                    _isPreparingPlayback.value = false
+                }
+            }
+        }
+
+        preparePlaybackJob = job
+        job.start()
+    }
+
+    private fun startPlaylistQueue(playlist: Playlist, startIndex: Int) {
         val controller = currentController ?: return
         val mediaItems = playlist.mediaItems
 
@@ -248,7 +299,7 @@ object PlayerManager {
 
         controller.setMediaItems(
             mediaItems,
-            index.coerceIn(0, mediaItems.lastIndex),
+            startIndex.coerceIn(0, mediaItems.lastIndex),
             C.TIME_UNSET
         )
 
@@ -256,12 +307,22 @@ object PlayerManager {
         controller.play()
     }
 
-    fun shufflePlaylist(playlist: Playlist) {
-        val shuffledPlaylist = playlist.copy(
-            songs = playlist.songs.shuffled()
-        )
+    private suspend fun loadFullPlaylist(playlistInfo: PlaylistInfo): Playlist? {
+        val context = appContext ?: return null
 
-        playPlaylist(shuffledPlaylist)
+        return try {
+            val settings = datastore(context).getSettings()
+            val result = PlaylistRepository(context)
+                .retrieveOne(Playlist(playlistInfo), settings)
+                .first { it is ApiResult.Success || it is ApiResult.Error }
+
+            (result as? ApiResult.Success)?.data
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            LogHelper.printe(message = "Failed to load playlist", exception = e)
+            null
+        }
     }
 
     fun playQueue(
@@ -731,6 +792,7 @@ object PlayerManager {
         listenerController = null
         _currentSongId.value = null
         _isMixLoading.value = false
+        _isPreparingPlayback.value = false
         mixContinuationToken = null
         _isMixActive.value = false
         controller = null

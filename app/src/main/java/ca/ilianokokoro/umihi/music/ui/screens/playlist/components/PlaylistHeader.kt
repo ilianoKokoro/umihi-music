@@ -27,6 +27,7 @@ fun PlaylistHeader(
     onShufflePlaylist: () -> Unit,
     onStartMix: () -> Unit = {},
     isLoading: Boolean = false,
+    isFullyLoaded: Boolean = true,
     playlist: Playlist,
     optionsExtended: Boolean = false,
     onOptionsExtendedChange: (Boolean) -> Unit = {},
@@ -54,6 +55,7 @@ fun PlaylistHeader(
                     onStartMix()
                 },
                 isLoading = isLoading,
+                isFullyLoaded = isFullyLoaded,
                 optionsExtended = optionsExtended,
                 onOptionsExtendedChange = onOptionsExtendedChange,
             )

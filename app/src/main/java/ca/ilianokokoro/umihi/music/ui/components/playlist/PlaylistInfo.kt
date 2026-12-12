@@ -64,11 +64,16 @@ fun PlaylistInfo(
     onStartMix: () -> Unit = {},
     modifier: Modifier = Modifier,
     isLoading: Boolean = false,
+    isFullyLoaded: Boolean = true,
     optionsExtended: Boolean = false,
     onOptionsExtendedChange: (Boolean) -> Unit = {},
 ) {
     val totalCount = playlist.info.songCount
-    val songsCount = if (isLoading) totalCount ?: 0 else playlist.songs.count()
+    val songsCount = if (isFullyLoaded) {
+        playlist.songs.count()
+    } else {
+        totalCount ?: playlist.songs.count()
+    }
     var animatedCount by remember { mutableStateOf<Int?>(null) }
     val showDeleteDownloadDialog = remember { mutableStateOf(false) }
     val showDeleteDialog = remember { mutableStateOf(false) }
@@ -151,7 +156,7 @@ fun PlaylistInfo(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                                 contentColor = MaterialTheme.colorScheme.onSurface
                             ),
-                            enabled = !isLoading && alpha != 0F
+                            enabled = !isLoading && isFullyLoaded && alpha != 0F
                         ) {
                             if (playlist.downloaded) {
                                 Icon(
@@ -215,12 +220,13 @@ fun PlaylistInfo(
                                     icon = download,
                                     text = stringResource(R.string.download),
                                     onClick = onDownloadPressed,
-                                    visible = !isDownloading && !playlist.downloaded,
+                                    visible = isFullyLoaded && !isDownloading && !playlist.downloaded,
                                 ),
                                 DropdownItem(
                                     icon = file_download_off,
                                     text = stringResource(R.string.remove_download),
                                     onClick = { showDeleteDownloadDialog.value = true },
+                                    visible = isFullyLoaded,
                                 ),
                                 DropdownItem(
                                     icon = visibility,

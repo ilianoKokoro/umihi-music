@@ -121,6 +121,12 @@ class PlayerViewModel(application: Application) :
         }
 
         viewModelScope.launch {
+            PlayerManager.isPreparingPlayback.collect { preparing ->
+                _uiState.update { it.copy(isQueuePreparing = preparing) }
+            }
+        }
+
+        viewModelScope.launch {
             val settings = datastoreRepository.getSettings()
             _uiState.update { it.copy(isLoggedIn = !settings.cookies.isEmpty()) }
         }

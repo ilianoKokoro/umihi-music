@@ -14,6 +14,7 @@ data class PlayerState(
     val isQueueModalShown: Boolean = false,
     val isMixActive: Boolean = false,
     val isMixLoading: Boolean = false,
+    val isQueuePreparing: Boolean = false,
     val isSleepTimerModalShown: Boolean = false,
     val sleepTimerRemainingSeconds: Long? = null,
     val isSpeedSelectorShown: Boolean = false,

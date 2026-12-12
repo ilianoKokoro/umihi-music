@@ -46,6 +46,7 @@ fun MiniPlayer(
 ) {
     val controlsInteractionSources = List(3) { ComposeHelper.rememberInteractionSource() }
     val player by PlayerManager.controllerState.collectAsStateWithLifecycle()
+    val isPreparingPlayback by PlayerManager.isPreparingPlayback.collectAsStateWithLifecycle()
     var currentSong by remember { mutableStateOf(player?.currentMediaItem?.toSong()) }
 
     var songIsPlaying by remember(player) {
@@ -166,11 +167,13 @@ fun MiniPlayer(
 
             customItem(
                 {
+                    val controlsBusy = songIsLoading || isPreparingPlayback
+
                     FilledIconToggleButton(
-                        enabled = !songIsLoading,
-                        checked = songIsPlaying == true && !songIsLoading,
+                        enabled = !controlsBusy,
+                        checked = songIsPlaying == true && !controlsBusy,
                         onCheckedChange = {
-                            if (!songIsLoading) {
+                            if (!controlsBusy) {
                                 onPlayPause()
                             }
                         },
@@ -184,7 +187,7 @@ fun MiniPlayer(
                             interactionSource = controlsInteractionSources[1]
                         )
                     ) {
-                        if (songIsLoading) {
+                        if (controlsBusy) {
                             CircularWavyProgressIndicator(
                                 modifier = Modifier.size(15.dp),
                             )

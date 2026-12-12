@@ -24,11 +24,15 @@ import ca.ilianokokoro.umihi.music.models.PlaylistInfo
 import ca.ilianokokoro.umihi.music.models.PlaylistType
 import ca.ilianokokoro.umihi.music.models.Song
 import ca.ilianokokoro.umihi.music.ui.navigation.viewmodels.SharedViewModel
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.uuid.Uuid
 
 class PlaylistViewModel(
@@ -38,14 +42,20 @@ class PlaylistViewModel(
 ) :
     AndroidViewModel(application) {
 
+    private val cachedPlaylist = PlaylistCache.get(playlistInfo.id)
+
     private val _uiState = MutableStateFlow(
         PlaylistState(
-            screenState = PlaylistCache.get(playlistInfo.id)?.let { cachedPlaylist ->
-                ScreenState.Success(cachedPlaylist)
-            } ?: ScreenState.Loading(playlistInfo)
+            screenState = cachedPlaylist?.let { cached ->
+                ScreenState.Success(cached)
+            } ?: ScreenState.Loading(playlistInfo),
+            isFullyLoaded = cachedPlaylist != null
         )
     )
     val uiState = _uiState.asStateFlow()
+
+    private var loadJob: Job? = null
+    private var fullLoadCompletion: CompletableDeferred<Playlist?>? = null
 
     val isUserEditablePlaylist: Boolean
         get() = playlistInfo.type == PlaylistType.CREATED_BY_USER
@@ -74,8 +84,10 @@ class PlaylistViewModel(
     init {
         observeSongDownloads()
         observeLoginState()
+        startPlaylistLoad()
         viewModelScope.launch {
-            getPlaylistInfoAsync()
+            // Waits for the first load so the download job has a playlist to look up.
+            uiState.first { it.isFullyLoaded || it.screenState is ScreenState.Error }
             // downloadPlaylistIfNeeded() Disabled for now (TODO : just make it silent)
             observerDownloadJob()
         }
@@ -92,26 +104,28 @@ class PlaylistViewModel(
     private fun observeSongDownloads() {
         viewModelScope.launch {
             localPlaylistRepository.observePlaylistById(playlistInfo.id).collect { localPlaylist ->
-                if (localPlaylist != null) {
-                    _uiState.update { currentState ->
-                        val screenState = currentState.screenState
-                        if (screenState is ScreenState.Success) {
-                            currentState.copy(
-                                screenState = screenState.copy(
-                                    playlist = updatePlaylistFrom(
-                                        screenState.playlist,
-                                        localPlaylist
-                                    )
+                if (localPlaylist == null || !_uiState.value.isFullyLoaded) {
+                    return@collect
+                }
+
+                _uiState.update { currentState ->
+                    val screenState = currentState.screenState
+                    if (screenState is ScreenState.Success) {
+                        currentState.copy(
+                            screenState = screenState.copy(
+                                playlist = updatePlaylistFrom(
+                                    screenState.playlist,
+                                    localPlaylist
                                 )
                             )
-                        } else {
-                            currentState
-                        }
+                        )
+                    } else {
+                        currentState
                     }
-                    (_uiState.value.screenState as? ScreenState.Success)?.playlist?.let(
-                        PlaylistCache::put
-                    )
                 }
+                (_uiState.value.screenState as? ScreenState.Success)?.playlist?.let(
+                    PlaylistCache::put
+                )
             }
 
         }
@@ -149,46 +163,64 @@ class PlaylistViewModel(
     }
 
     fun refreshPlaylistInfo() {
-        viewModelScope.launch {
-            _uiState.update {
-                _uiState.value.copy(
-                    isRefreshing = true
-                )
-            }
-            getPlaylistInfoAsync()
-            _uiState.update {
-                _uiState.value.copy(
-                    isRefreshing = false
-                )
-            }
-        }
-
+        startPlaylistLoad(refreshing = true)
     }
 
     fun getPlaylistInfo() {
-        viewModelScope.launch {
-            getPlaylistInfoAsync()
+        startPlaylistLoad()
+    }
+
+    private fun startPlaylistLoad(refreshing: Boolean = false) {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
+            if (refreshing) {
+                _uiState.update { it.copy(isRefreshing = true) }
+            }
+            try {
+                getPlaylistInfoAsync()
+            } finally {
+                if (refreshing) {
+                    _uiState.update { it.copy(isRefreshing = false) }
+                }
+            }
         }
     }
 
     fun playPlaylist(startingSong: Song? = null) {
         val playlist = getPlaylist() ?: return
-        viewModelScope.launch {
-            PlayerManager.playPlaylist(
-                playlist,
-                startingSong?.let { playlist.songs.indexOf(it) } ?: 0
-            )
-        }
+        PlayerManager.playPlaylist(
+            playlistInfo = playlist.info,
+            startIndex = startingSong?.let { song -> playlist.songs.indexOf(song) } ?: 0,
+            awaitFullPlaylist = { awaitLoadedPlaylist() }
+        )
     }
 
     fun shufflePlaylist() {
         val playlist = getPlaylist() ?: return
-        viewModelScope.launch {
-            PlayerManager.shufflePlaylist(playlist)
+        PlayerManager.playPlaylist(
+            playlistInfo = playlist.info,
+            shuffle = true,
+            awaitFullPlaylist = { awaitLoadedPlaylist() }
+        )
+    }
+
+    private suspend fun awaitLoadedPlaylist(): Playlist? {
+        if (_uiState.value.isFullyLoaded) {
+            return getPlaylist()
         }
+        return fullLoadCompletion?.await()
+    }
+
+    override fun onCleared() {
+        // Unblocks playback waiting on the load when the screen goes away.
+        fullLoadCompletion?.complete(null)
+        super.onCleared()
     }
 
     fun downloadPlaylist() {
+        if (!_uiState.value.isFullyLoaded) {
+            return
+        }
         val playlist = getPlaylist() ?: return
         viewModelScope.launch {
             if (playlist.downloaded) {
@@ -254,7 +286,7 @@ class PlaylistViewModel(
     }
 
     fun deleteSongDownload(song: Song) {
-        if (!song.downloaded) {
+        if (!song.downloaded || !_uiState.value.isFullyLoaded) {
             return
         }
         viewModelScope.launch {
@@ -308,7 +340,7 @@ class PlaylistViewModel(
         val playlist = getPlaylist() ?: return
         viewModelScope.launch {
             downloadRepository.deletePlaylist(context, playlist)
-            getPlaylistInfoAsync()
+            startPlaylistLoad()
         }
     }
 
@@ -319,7 +351,7 @@ class PlaylistViewModel(
             playlistRepository.unhidePlaylist(info).collect { result ->
                 if (result is ApiResult.Success) {
                     sharedViewModel.requestPlaylistRefresh()
-                    getPlaylistInfoAsync()
+                    startPlaylistLoad()
                 }
             }
         }
@@ -351,10 +383,10 @@ class PlaylistViewModel(
 
 
     fun downloadSong(song: Song) {
-        val playlist = getPlaylist() ?: return
-        if (song.downloaded) {
+        if (!_uiState.value.isFullyLoaded || song.downloaded) {
             return
         }
+        val playlist = getPlaylist() ?: return
         viewModelScope.launch {
             val settings = datastoreRepository.getSettings()
             downloadRepository.downloadSong(playlist, song, settings.downloadOnMetered)
@@ -406,10 +438,16 @@ class PlaylistViewModel(
                 currentState
             }
         }
-        (_uiState.value.screenState as? ScreenState.Success)?.playlist?.let(PlaylistCache::put)
+        val currentState = _uiState.value
+        if (currentState.isFullyLoaded) {
+            (currentState.screenState as? ScreenState.Success)?.playlist?.let(PlaylistCache::put)
+        }
     }
 
     private suspend fun getPlaylistInfoAsync() {
+        val completion = CompletableDeferred<Playlist?>()
+        fullLoadCompletion = completion
+
         try {
             val settings = datastoreRepository.getSettings()
 
@@ -420,17 +458,14 @@ class PlaylistViewModel(
             }
 
             playlistRepository.retrieveOne(
-                Playlist(playlistInfo),
-                settings,
-                onProgress = { loadedCount ->
-                    _uiState.update { currentState ->
-                        currentState.copy(loadedSongsCount = loadedCount)
-                    }
-                }
+                playlist = Playlist(playlistInfo),
+                settings = settings,
+                onPage = ::onSongsPageLoaded
             ).collect { apiResult ->
                 _uiState.update { currentState ->
-                    val hasCachedSongs = currentState.screenState is ScreenState.Success
+                    val hasCompleteSongs = currentState.isFullyLoaded
                     currentState.copy(
+                        isFullyLoaded = apiResult is ApiResult.Success || currentState.isFullyLoaded,
                         loadedSongsCount = when (apiResult) {
                             is ApiResult.Error -> currentState.loadedSongsCount
                             ApiResult.Loading -> 0
@@ -438,7 +473,7 @@ class PlaylistViewModel(
                         },
                         screenState = when (apiResult) {
                             is ApiResult.Error -> {
-                                if (hasCachedSongs) {
+                                if (hasCompleteSongs) {
                                     currentState.screenState
                                 } else {
                                     ScreenState.Error(apiResult.exception)
@@ -446,7 +481,7 @@ class PlaylistViewModel(
                             }
 
                             ApiResult.Loading -> {
-                                if (hasCachedSongs) {
+                                if (hasCompleteSongs) {
                                     currentState.screenState
                                 } else {
                                     ScreenState.Loading(playlistInfo)
@@ -461,21 +496,40 @@ class PlaylistViewModel(
                         }
                     )
                 }
-                if (apiResult is ApiResult.Success) {
-                    PlaylistCache.put(apiResult.data)
+                when (apiResult) {
+                    is ApiResult.Success -> {
+                        completion.complete(apiResult.data)
+                        PlaylistCache.put(apiResult.data)
+                    }
+
+                    is ApiResult.Error -> completion.complete(null)
+                    ApiResult.Loading -> {}
                 }
             }
+        } catch (ex: CancellationException) {
+            throw ex
         } catch (ex: Exception) {
             printe(message = ex.toString(), exception = ex)
             _uiState.update {
-                if (it.screenState is ScreenState.Success) {
+                if (it.isFullyLoaded) {
                     it
                 } else {
                     it.copy(screenState = ScreenState.Error(ex))
                 }
             }
+        } finally {
+            completion.complete(null)
         }
+    }
 
+    private fun onSongsPageLoaded(page: Playlist) {
+        _uiState.update { currentState ->
+            currentState.copy(
+                isFullyLoaded = false,
+                loadedSongsCount = page.songs.size,
+                screenState = ScreenState.Success(playlist = page)
+            )
+        }
     }
 
     private fun updatePlaylistFrom(oldPlaylist: Playlist, updatedPlaylist: Playlist?): Playlist {

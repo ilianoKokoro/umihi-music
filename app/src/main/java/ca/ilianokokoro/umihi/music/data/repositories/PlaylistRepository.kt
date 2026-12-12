@@ -1,6 +1,6 @@
 package ca.ilianokokoro.umihi.music.data.repositories
 
-import android.app.Application
+import android.content.Context
 import ca.ilianokokoro.umihi.music.R
 import ca.ilianokokoro.umihi.music.core.ApiResult
 import ca.ilianokokoro.umihi.music.core.Constants
@@ -22,11 +22,10 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlin.uuid.Uuid
 
-class PlaylistRepository(application: Application) {
-    private val context = application
+class PlaylistRepository(private val context: Context) {
     private val playlistDataSource = PlaylistDataSource()
-    private val localPlaylistDataSource = AppDatabase.getInstance(application).playlistRepository()
-    private val localSongDataSource = AppDatabase.getInstance(application).songRepository()
+    private val localPlaylistDataSource = AppDatabase.getInstance(context).playlistRepository()
+    private val localSongDataSource = AppDatabase.getInstance(context).songRepository()
 
     suspend fun getDownloadedSongsCount(): Int =
         localSongDataSource.countDownloadedSongs()
@@ -79,7 +78,7 @@ class PlaylistRepository(application: Application) {
     fun retrieveOne(
         playlist: Playlist,
         settings: UmihiSettings,
-        onProgress: (Int) -> Unit = {}
+        onPage: (Playlist) -> Unit = {}
     ): Flow<ApiResult<Playlist>> {
         return flow {
             emit(ApiResult.Loading)
@@ -110,8 +109,16 @@ class PlaylistRepository(application: Application) {
                 return@flow
             }
 
+            var receivedPartialPage = false
             try {
-                val remotePlaylist = playlistDataSource.retrieveOne(playlist, settings, onProgress)
+                val remotePlaylist = playlistDataSource.retrieveOne(
+                    playlist = playlist,
+                    settings = settings,
+                    onPage = { songs ->
+                        receivedPartialPage = true
+                        onPage(playlist.copy(songs = songs))
+                    }
+                )
                 val localPlaylist = localPlaylistDataSource.getPlaylistById(playlist.info.id)
                 val mergedPlaylist = updateDownloadState(
                     mergeWithLocal(remotePlaylist, localPlaylist),
@@ -132,7 +139,7 @@ class PlaylistRepository(application: Application) {
                     throw e
                 }
                 val localPlaylist = localPlaylistDataSource.getPlaylistById(playlist.info.id)
-                if (localPlaylist != null) {
+                if (localPlaylist != null && !receivedPartialPage) {
                     emit(
                         ApiResult.Success(
                             localPlaylist.copy(songs = localPlaylist.songs.filter { it.downloaded })

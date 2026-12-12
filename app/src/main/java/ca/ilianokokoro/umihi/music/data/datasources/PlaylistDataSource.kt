@@ -6,6 +6,7 @@ import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
 import ca.ilianokokoro.umihi.music.models.AddToPlaylistOption
 import ca.ilianokokoro.umihi.music.models.Playlist
 import ca.ilianokokoro.umihi.music.models.PlaylistInfo
+import ca.ilianokokoro.umihi.music.models.Song
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
 import ca.ilianokokoro.umihi.music.models.enums.Privacy
 
@@ -23,7 +24,7 @@ class PlaylistDataSource {
     suspend fun retrieveOne(
         playlist: Playlist,
         settings: UmihiSettings,
-        onProgress: (Int) -> Unit = {}
+        onPage: (List<Song>) -> Unit = {}
     ): Playlist {
         return playlist.copy(
             songs = YoutubeDataExtractor.extractSongList(
@@ -31,7 +32,7 @@ class PlaylistDataSource {
                     playlist.info.id,
                     settings,
                     //   fields = Constants.YoutubeApi.Browse.Fields.SONGS,
-                ), settings, onProgress
+                ), settings, onPage
             )
         )
     }

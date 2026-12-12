@@ -14,7 +14,6 @@ import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.data.repositories.PlaylistRepository
-import ca.ilianokokoro.umihi.music.models.Playlist
 import ca.ilianokokoro.umihi.music.models.PlaylistDownloadState
 import ca.ilianokokoro.umihi.music.models.PlaylistInfo
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
@@ -206,23 +205,7 @@ class HomeViewModel(private val application: Application) : AndroidViewModel(app
     }
 
     fun playPlaylist(playlistInfo: PlaylistInfo, shuffle: Boolean = false) {
-        viewModelScope.launch {
-            try {
-                val settings = datastoreRepository.getSettings()
-                val result = playlistRepository.retrieveOne(Playlist(playlistInfo), settings)
-                    .first { it is ApiResult.Success || it is ApiResult.Error }
-
-                if (result is ApiResult.Success) {
-                    if (shuffle) {
-                        PlayerManager.shufflePlaylist(result.data)
-                    } else {
-                        PlayerManager.playPlaylist(result.data)
-                    }
-                }
-            } catch (ex: Exception) {
-                printe(message = ex.toString(), exception = ex)
-            }
-        }
+        PlayerManager.playPlaylist(playlistInfo = playlistInfo, shuffle = shuffle)
     }
 
     fun hidePlaylist(playlistInfo: PlaylistInfo) {

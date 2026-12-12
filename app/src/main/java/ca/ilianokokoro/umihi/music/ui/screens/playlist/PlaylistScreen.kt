@@ -3,16 +3,21 @@ package ca.ilianokokoro.umihi.music.ui.screens.playlist
 import android.app.Application
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -148,6 +153,7 @@ fun PlaylistScreen(
                     actions = {
                         FilledIconButton(
                             onClick = playlistViewModel::showSearch,
+                            enabled = uiState.isFullyLoaded,
                             shapes = IconButtonDefaults.shapes(),
                             colors = IconButtonDefaults.filledIconButtonColors(
                                 containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -245,6 +251,7 @@ fun PlaylistScreen(
                                             }
                                         },
                                         isLoading = uiState.screenState is ScreenState.Loading,
+                                        isFullyLoaded = uiState.isFullyLoaded,
                                         playlist = playlistInfo,
                                         optionsExtended = uiState.optionsExtended,
                                         onOptionsExtendedChange = playlistViewModel::setOptionsExtended
@@ -299,12 +306,15 @@ fun PlaylistScreen(
                                                 addToQueue = {
                                                     PlayerManager.addToQueue(song)
                                                 },
-                                                download = {
-                                                    playlistViewModel.downloadSong(song)
+                                                download = if (uiState.isFullyLoaded) {
+                                                    { playlistViewModel.downloadSong(song) }
+                                                } else {
+                                                    null
                                                 },
-                                                deleteDownload = {
-                                                    playlistViewModel.deleteSongDownload(song)
-                                                    playlistViewModel.refreshPlaylistInfo()
+                                                deleteDownload = if (uiState.isFullyLoaded) {
+                                                    { playlistViewModel.deleteSongDownload(song) }
+                                                } else {
+                                                    null
                                                 },
                                                 addToPlaylist = if (isLoggedIn) {
                                                     { addToPlaylistSong = song }
@@ -331,6 +341,15 @@ fun PlaylistScreen(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
                                                     .padding(32.dp)
+                                            )
+                                        }
+                                    }
+
+                                    if (!uiState.isFullyLoaded) {
+                                        item {
+                                            LoadingMoreFooter(
+                                                loadedCount = uiState.loadedSongsCount,
+                                                totalCount = playlistInfo.info.songCount
                                             )
                                         }
                                     }
@@ -386,4 +405,30 @@ fun PlaylistScreen(
         )
     }
 
+}
+
+@Composable
+private fun LoadingMoreFooter(
+    loadedCount: Int,
+    totalCount: Int?,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CircularWavyProgressIndicator(modifier = Modifier.size(20.dp))
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            text = if (totalCount != null && totalCount > loadedCount) {
+                stringResource(R.string.loading_songs_progress, loadedCount, totalCount)
+            } else {
+                stringResource(R.string.loading_songs)
+            },
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
 }

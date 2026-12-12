@@ -864,7 +864,7 @@ object YoutubeDataExtractor {
     suspend fun extractSongList(
         jsonString: String,
         settings: UmihiSettings,
-        onProgress: (Int) -> Unit = {}
+        onPage: (List<Song>) -> Unit = {}
     ): List<Song> {
         val json = Json.parseToJsonElement(jsonString).jsonObject
 
@@ -884,7 +884,7 @@ object YoutubeDataExtractor {
             ?.safeArray()
 
         if (shelfContents != null) {
-            return parseSongsFromContents(shelfContents, settings, onProgress)
+            return parseSongsFromContents(shelfContents, settings, onPage)
         }
 
         val altContents = json["contents"]
@@ -901,7 +901,7 @@ object YoutubeDataExtractor {
             ?.safeArray()
 
         if (altContents != null) {
-            return parseSongsFromContents(altContents, settings, onProgress)
+            return parseSongsFromContents(altContents, settings, onPage)
         }
 
         printd("extractSongList: could not find playlist contents. Root keys: ${json.keys}")
@@ -964,13 +964,14 @@ object YoutubeDataExtractor {
     private suspend fun parseSongsFromContents(
         contents: JsonArray?,
         settings: UmihiSettings,
-        onProgress: (Int) -> Unit,
+        onPage: (List<Song>) -> Unit,
         songs: MutableList<Song> = mutableListOf()
     ): List<Song> {
         var currentContents = contents
 
         while (true) {
             val page = currentContents ?: break
+            val songsBeforePage = songs.size
             var continuationToken: String? = null
 
             for (shelf in page) {
@@ -1005,7 +1006,10 @@ object YoutubeDataExtractor {
                 songs.add(
                     song
                 )
-                onProgress(songs.size)
+            }
+
+            if (songs.size > songsBeforePage) {
+                onPage(songs.toList())
             }
 
             currentContents = if (continuationToken != null) {

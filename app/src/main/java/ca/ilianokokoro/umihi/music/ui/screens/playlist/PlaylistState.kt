@@ -8,6 +8,7 @@ data class PlaylistState(
     val screenState: ScreenState,
     val isRefreshing: Boolean = false,
     val isDownloading: Boolean = false,
+    val isFullyLoaded: Boolean = true,
     val loadedSongsCount: Int = 0,
     val searchQuery: String = "",
     val showingSearch: Boolean = false,

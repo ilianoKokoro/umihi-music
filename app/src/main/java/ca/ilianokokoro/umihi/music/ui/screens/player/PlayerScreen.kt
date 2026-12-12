@@ -334,7 +334,7 @@ private fun PlayerControlsSection(
 ) {
     PlayerControls(
         isPlaying = uiState.isPlaying,
-        isLoading = uiState.isLoading,
+        isLoading = uiState.isLoading || uiState.isQueuePreparing,
         progress = playerViewModel.playbackProgress,
         onSeek = playerViewModel::seek,
         onSeekPlayer = playerViewModel::seekPlayer,
