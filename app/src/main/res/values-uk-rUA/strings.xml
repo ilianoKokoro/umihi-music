@@ -19,6 +19,7 @@
     <string name="error_details">Відомості про помилку</string>
     <string name="user_error_request">Будь ласка, повідомте про цю аварію, створивши проблему на GitHub або розмістивши в Umihi Music Discord.\nПереконайтеся, що в ньому включені логи з кнопки \"Детальніше\".</string>
     <string name="close">Закрити</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Копіювати логи</string>
     <string name="copied">Скопійовано</string>
     <string name="view_details">Переглянути подробиці</string>

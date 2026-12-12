@@ -19,6 +19,7 @@
     <string name="error_details">Dettagli Errore</string>
     <string name="user_error_request">Si prega di segnalare questo crash creando un problema su GitHub o pubblicando in Umihi Music Discord.\nAssicurati di includere i registri dal pulsante \'Dettagli di errore\'.</string>
     <string name="close">Chiudi</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Copia log</string>
     <string name="copied">Copiato</string>
     <string name="view_details">Visualizza Dettagli</string>

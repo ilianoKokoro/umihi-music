@@ -19,6 +19,7 @@
     <string name="error_details">Detalles del error</string>
     <string name="user_error_request">Por favor, informa sobre este fallo creando un issue en GitHub o publicándolo en el Discord de Umihi Music.\nAsegúrate de incluir los registros que aparecen en el botón \"Detalles del error\".</string>
     <string name="close">Cerrar</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Copiar registros</string>
     <string name="copied">Copiado</string>
     <string name="view_details">Ver detalles</string>

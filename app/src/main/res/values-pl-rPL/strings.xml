@@ -19,6 +19,7 @@
     <string name="error_details">Szczegóły błędu</string>
     <string name="user_error_request">Zgłoś tę awarię tworząc problem na GitHub lub publikując na Discordzie Muzyki Umihi.\nUpewnij się, że dołączysz logi z przycisku \'Błąd Szczegóły\'.</string>
     <string name="close">Zamknij</string>
+    <string name="collapse_player">Zamknij odtwarzacz</string>
     <string name="copy_logs">Kopiuj logi</string>
     <string name="copied">Skopiowano</string>
     <string name="view_details">Zobacz szczegóły</string>
@@ -135,7 +136,7 @@
     <string name="failed_to_download_song">Nie udało się pobrać %1$s - %2$s</string>
     <string name="download_finished">Pobieranie zakończone</string>
     <string name="playlist_downloaded">Lista odtwarzania pobrana</string>
-    <string name="number_of_songs_downloaded">%1$d of %2$d songs downloaded</string>
+    <string name="number_of_songs_downloaded">%1$d z %2$d utworów pobranych</string>
     <string name="download_canceled">Pobieranie anulowane</string>
     <string name="failed_to_download_playlist">Nie udało się pobrać %1$s</string>
     <string name="playlist_progress_name">Postęp pobierania listy odtwarzania</string>
@@ -198,7 +199,7 @@
     <string name="no_lyrics_found">Nie znaleziono tekstu piosenki</string>
     <string name="discord_setting_item_title">Dołącz do Discorda</string>
     <string name="discord_setting_item_subtitle">Czatuj ze społecznością i uzyskaj wsparcie</string>
-    <string name="github_setting_item_title">GitHub repository</string>
-    <string name="github_setting_item_subtitle">Zobacz kod źródłowy, zgłoś problemy i nadaj gwiazdkę repozytorium jeśli go lubisz</string>
+    <string name="github_setting_item_title">Repozytorium GitHub</string>
+    <string name="github_setting_item_subtitle">Zobacz kod źródłowy, zgłoś problemy i nadaj gwiazdkę repozytorium, jeżeli ci się podoba</string>
     <string name="song_unavailable_message">Utwór niedostępny</string>
 </resources>

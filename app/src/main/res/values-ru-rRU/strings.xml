@@ -19,6 +19,7 @@
     <string name="error_details">Детали ошибки</string>
     <string name="user_error_request">Пожалуйста, сообщите об этой ошибке, создав проблему на GitHub или разместив ее в Umihi Music Discord.\nУбедитесь, что вы включили журналы из кнопки \"Подробности об ошибке\".</string>
     <string name="close">Закрыть</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Копировать журналы</string>
     <string name="copied">Скопировано</string>
     <string name="view_details">Посмотреть подробности</string>

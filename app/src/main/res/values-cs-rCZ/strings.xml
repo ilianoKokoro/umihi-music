@@ -19,6 +19,7 @@
     <string name="error_details">Podrobnosti o chybě</string>
     <string name="user_error_request">Prosím nahlaste tuto chybu vytvořením problému na GitHubu nebo přidáním do Umihi Music Discordu.\nUjistěte se, že přidáte logy z tlačítka \'Podrobnosti o chybě\'.</string>
     <string name="close">Zavřít</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Kopírovat logy</string>
     <string name="copied">Zkopírováno</string>
     <string name="view_details">Zobrazit detaily</string>

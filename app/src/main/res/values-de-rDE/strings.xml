@@ -19,6 +19,7 @@
     <string name="error_details">Fehlerdetails</string>
     <string name="user_error_request">Bitte melde diesen Absturz, indem du ein Problem auf GitHub erstellst oder in der Umihi Music Discord schreibst.\nStellen Sie sicher, dass die Logs von der Schaltfläche \'Fehlerdetails\' eingefügt werden.</string>
     <string name="close">Schließen</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Logs kopieren</string>
     <string name="copied">Kopiert</string>
     <string name="view_details">Details anzeigen</string>

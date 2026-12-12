@@ -19,6 +19,7 @@
     <string name="error_details">Detail Eror</string>
     <string name="user_error_request">Mohon laporkan crash ini dengan membuat issue di GitHub atau melaporkannya di dalam Discord Umihi Music.\nPastikan bahwa log crash dari tombol \'Detail Eror\' terlampir dalam laporan.</string>
     <string name="close">Tutup</string>
+    <string name="collapse_player">Perkecil pemutar</string>
     <string name="copy_logs">Salin log</string>
     <string name="copied">Tersalin</string>
     <string name="view_details">Lihat Detail</string>

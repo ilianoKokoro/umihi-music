@@ -19,6 +19,7 @@
     <string name="error_details">錯誤詳情</string>
     <string name="user_error_request">請在GitHub上創建issue以回報錯誤，或者可直接將錯誤上傳至我們的discord群組。.\n務必確保您的回報中有包含\'錯誤詳情\' 中的日誌。</string>
     <string name="close">關閉</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">複製記錄檔</string>
     <string name="copied">已複製</string>
     <string name="view_details">檢視詳細資訊</string>

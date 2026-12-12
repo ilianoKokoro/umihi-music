@@ -19,6 +19,7 @@
     <string name="error_details">발생한 오류의 세부 정보</string>
     <string name="user_error_request">이 크래시를 GitHub에 이슈를 생성하거나 Umihi Music Discord에 신고해 주세요.\n\'발생한 오류의 세부 정보\' 버튼의 로그를 반드시 포함해 주세요.</string>
     <string name="close">닫기</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">로그 복사</string>
     <string name="copied">복사됨</string>
     <string name="view_details">세부 정보 보기</string>

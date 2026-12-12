@@ -19,6 +19,7 @@
     <string name="error_details">Detaljer om fel</string>
     <string name="user_error_request">Rapportera denna krasch genom att skapa ett problem på GitHub eller posta i Umihi Music Discord.\nSe till att inkludera loggarna från knappen \"Feldetaljer\".</string>
     <string name="close">Stäng</string>
+    <string name="collapse_player">Collapse player</string>
     <string name="copy_logs">Kopiera loggar</string>
     <string name="copied">Kopierad</string>
     <string name="view_details">Visa detaljer</string>
