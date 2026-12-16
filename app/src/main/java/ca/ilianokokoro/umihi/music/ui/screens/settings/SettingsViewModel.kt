@@ -18,6 +18,7 @@ import ca.ilianokokoro.umihi.music.R
 import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.cache.CoilImageLoader
 import ca.ilianokokoro.umihi.music.core.cache.ExoCache
+import ca.ilianokokoro.umihi.music.core.cache.PlaylistCache
 import ca.ilianokokoro.umihi.music.core.helpers.DownloadHelper
 import ca.ilianokokoro.umihi.music.core.helpers.FileHelper
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
@@ -240,6 +241,7 @@ class SettingsViewModel(
             withContext(Dispatchers.IO) {
                 CoilImageLoader.clear(_application)
             }
+            PlaylistCache.clear()
             Toast.makeText(
                 _application,
                 _application.getString(R.string.cache_cleared),

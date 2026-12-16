@@ -52,10 +52,13 @@ data class Playlist(
     val downloaded: Boolean
         get() = songs.all { song -> song.isDownloadedOrUnavailable }
 
+    val downloadedCount: Int
+        get() = songs.count { it.isDownloadedOrUnavailable }
+
     val downloadState: PlaylistDownloadState
         get() = when {
-            songs.none { it.isDownloadedOrUnavailable } -> PlaylistDownloadState.NOT_DOWNLOADED
-            songs.all { it.isDownloadedOrUnavailable } -> PlaylistDownloadState.DOWNLOADED
+            downloadedCount == 0 -> PlaylistDownloadState.NOT_DOWNLOADED
+            downloaded -> PlaylistDownloadState.DOWNLOADED
             else -> PlaylistDownloadState.PARTIALLY_DOWNLOADED
         }
 

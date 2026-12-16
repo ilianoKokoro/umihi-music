@@ -14,6 +14,7 @@ import kotlinx.serialization.json.jsonObject
 import okhttp3.Request
 import java.io.File
 import java.util.Locale
+import kotlin.math.floor
 import kotlin.random.Random
 
 
@@ -94,6 +95,10 @@ object UmihiHelper {
         } else {
             String.format(Locale.ROOT, "%.2f", this).trimEnd('0').trimEnd('.')
         }
+    }
+
+    fun Float.formatPercent(): String {
+        return "${floor(this * 100).toInt()}%"
     }
 
     fun String?.isNullOrInvalidId(): Boolean =

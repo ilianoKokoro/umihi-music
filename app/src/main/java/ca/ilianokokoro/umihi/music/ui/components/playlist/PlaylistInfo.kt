@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -61,8 +60,8 @@ fun PlaylistInfo(
     onCancelDownload: () -> Unit,
     onUnhidePlaylist: () -> Unit,
     onHidePlaylist: () -> Unit,
-    onStartMix: () -> Unit = {},
     modifier: Modifier = Modifier,
+    onStartMix: () -> Unit = {},
     isLoading: Boolean = false,
     optionsExtended: Boolean = false,
     onOptionsExtendedChange: (Boolean) -> Unit = {},
@@ -159,7 +158,10 @@ fun PlaylistInfo(
                                     contentDescription = null,
                                 )
                             } else if (isDownloading) {
-                                CircularWavyProgressIndicator(modifier = Modifier.size(25.dp))
+                                Icon(
+                                    imageVector = cancel,
+                                    contentDescription = null,
+                                )
                             } else {
                                 Icon(
                                     imageVector = download,

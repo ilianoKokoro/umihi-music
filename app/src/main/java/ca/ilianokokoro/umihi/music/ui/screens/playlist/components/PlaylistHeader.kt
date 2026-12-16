@@ -1,5 +1,10 @@
 package ca.ilianokokoro.umihi.music.ui.screens.playlist.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -7,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.models.Playlist
@@ -68,6 +74,21 @@ fun PlaylistHeader(
                     onShufflePlaylist()
                 }
             )
+            AnimatedVisibility(
+                visible = isDownloading,
+                enter = expandVertically(
+                    animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
+                ) + fadeIn(
+                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+                ),
+                exit = shrinkVertically(
+                    animationSpec = MaterialTheme.motionScheme.fastSpatialSpec<IntSize>()
+                ) + fadeOut(
+                    animationSpec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+                ),
+            ) {
+                DownloadInfo(playlist = playlist)
+            }
         }
     }
 }

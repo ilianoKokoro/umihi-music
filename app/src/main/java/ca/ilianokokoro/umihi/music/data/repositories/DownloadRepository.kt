@@ -34,8 +34,10 @@ class DownloadRepository(appContext: Context) {
             return
         }
         localPlaylistRepository.insertPlaylistWithSongs(
-            playlist.copy(
-                info = playlist.info.copy(shouldBeDownloaded = true)
+            preserveStoredDownloads(
+                playlist.copy(
+                    info = playlist.info.copy(shouldBeDownloaded = true)
+                )
             )
         )
         val request = OneTimeWorkRequestBuilder<PlaylistDownloadWorker>().setInputData(
@@ -100,7 +102,7 @@ class DownloadRepository(appContext: Context) {
             return
         }
 
-        localPlaylistRepository.insertPlaylistWithSongs(playlist)
+        localPlaylistRepository.insertPlaylistWithSongs(preserveStoredDownloads(playlist))
         enqueueSongDownload(song, id, playlist.info.id, useMetered)
     }
 
@@ -125,6 +127,32 @@ class DownloadRepository(appContext: Context) {
             localSongRepository.create(song)
         }
         enqueueSongDownload(song, song.youtubeId, null, useMetered)
+    }
+    
+    private suspend fun preserveStoredDownloads(playlist: Playlist): Playlist {
+        if (playlist.songs.isEmpty()) {
+            return playlist
+        }
+
+        val storedSongs = localSongRepository
+            .getSongsByYoutubeIds(playlist.songs.map { song -> song.youtubeId })
+            .associateBy { song -> song.youtubeId }
+
+        if (storedSongs.isEmpty()) {
+            return playlist
+        }
+
+        return playlist.copy(
+            songs = playlist.songs.map { song ->
+                val stored = storedSongs[song.youtubeId] ?: return@map song
+                song.copy(
+                    thumbnailPath = stored.thumbnailPath ?: song.thumbnailPath,
+                    audioFilePath = stored.audioFilePath ?: song.audioFilePath,
+                    streamUrl = stored.streamUrl ?: song.streamUrl,
+                    isLiked = stored.isLiked ?: song.isLiked,
+                )
+            }
+        )
     }
 
     private suspend fun enqueueSongDownload(
