@@ -13,10 +13,13 @@ import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
+import ca.ilianokokoro.umihi.music.data.repositories.DownloadRepository
 import ca.ilianokokoro.umihi.music.data.repositories.PlaylistRepository
+import ca.ilianokokoro.umihi.music.data.repositories.RecentSongsRepository
 import ca.ilianokokoro.umihi.music.models.Playlist
 import ca.ilianokokoro.umihi.music.models.PlaylistDownloadState
 import ca.ilianokokoro.umihi.music.models.PlaylistInfo
+import ca.ilianokokoro.umihi.music.models.Song
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
 import ca.ilianokokoro.umihi.music.models.enums.Privacy
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +34,8 @@ class HomeViewModel(private val application: Application) : AndroidViewModel(app
 
     private val playlistRepository = PlaylistRepository(application)
     private val datastoreRepository = DatastoreRepository(application)
+    private val recentSongsRepository = RecentSongsRepository(application)
+    private val downloadRepository = DownloadRepository(application)
 
 
     init {
@@ -39,6 +44,56 @@ class HomeViewModel(private val application: Application) : AndroidViewModel(app
             _uiState.update { currentState -> currentState.copy(playlistDisplay = playlistDisplay) }
         }
         getPlaylists()
+        observeRecentSongs()
+    }
+
+    private fun observeRecentSongs() {
+        viewModelScope.launch {
+            try {
+                recentSongsRepository.observe().collect { songs ->
+                    val downloadedIds = songs.filter { it.downloaded }.map { it.youtubeId }.toSet()
+                    _uiState.update { currentState ->
+                        currentState.copy(
+                            recentSongs = songs,
+                            pendingDownloadIds = currentState.pendingDownloadIds - downloadedIds
+                        )
+                    }
+                }
+            } catch (ex: Exception) {
+                printe(message = ex.toString(), exception = ex)
+            }
+        }
+    }
+
+    fun playRecentSong(song: Song) {
+        val recentSongs = _uiState.value.recentSongs
+        val index = recentSongs.indexOfFirst { it.youtubeId == song.youtubeId }
+        if (index < 0) {
+            return
+        }
+
+        PlayerManager.requestPlayerOpen()
+        PlayerManager.playQueue(
+            mediaItems = recentSongs.map { it.mediaItem },
+            startIndex = index
+        )
+    }
+
+    fun downloadRecentSong(song: Song) {
+        if (song.downloaded || song.youtubeId in _uiState.value.pendingDownloadIds) {
+            return
+        }
+        _uiState.update { it.copy(pendingDownloadIds = it.pendingDownloadIds + song.youtubeId) }
+
+        viewModelScope.launch {
+            try {
+                val settings = datastoreRepository.getSettings()
+                downloadRepository.downloadSong(song, settings.downloadOnMetered)
+            } catch (ex: Exception) {
+                printe(message = ex.toString(), exception = ex)
+                _uiState.update { it.copy(pendingDownloadIds = it.pendingDownloadIds - song.youtubeId) }
+            }
+        }
     }
 
     fun getPlaylists() {
