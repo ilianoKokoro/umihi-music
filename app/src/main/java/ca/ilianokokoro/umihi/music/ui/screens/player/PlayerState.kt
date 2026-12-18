@@ -2,6 +2,7 @@ package ca.ilianokokoro.umihi.music.ui.screens.player
 
 import androidx.compose.runtime.Immutable
 import ca.ilianokokoro.umihi.music.models.Song
+import ca.ilianokokoro.umihi.music.models.enums.ThemeMode
 import ca.ilianokokoro.umihi.music.models.lyrics.Lyrics
 
 @Immutable
@@ -19,6 +20,7 @@ data class PlayerState(
     val isSpeedSelectorShown: Boolean = false,
     val playbackSpeed: Float = 1.0f,
     val isLoggedIn: Boolean = false,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val isLiked: Boolean = false,
     val isLiking: Boolean = false,
     val showVolumeDialog: Boolean = false,

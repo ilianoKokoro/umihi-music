@@ -119,10 +119,15 @@ class PlayerViewModel(application: Application) :
                 _uiState.update { it.copy(isMixLoading = loading) }
             }
         }
-
         viewModelScope.launch {
-            val settings = datastoreRepository.getSettings()
-            _uiState.update { it.copy(isLoggedIn = !settings.cookies.isEmpty()) }
+            datastoreRepository.settings.collect { settings ->
+                _uiState.update {
+                    it.copy(
+                        isLoggedIn = settings.cookies.isNotEmpty(),
+                        themeMode = settings.themeMode,
+                    )
+                }
+            }
         }
     }
 

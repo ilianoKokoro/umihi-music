@@ -15,7 +15,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -33,7 +32,7 @@ import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeExtractor
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.data.repositories.SongRepository
-import ca.ilianokokoro.umihi.music.models.enums.ThemeMode
+import ca.ilianokokoro.umihi.music.models.enums.isDark
 import ca.ilianokokoro.umihi.music.ui.components.dialog.DatabaseDestructionDialog
 import ca.ilianokokoro.umihi.music.ui.components.dialog.UpdateDialog
 import ca.ilianokokoro.umihi.music.ui.navigation.NavigationRoot
@@ -64,13 +63,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val settings by datastoreRepository.settings.collectAsStateWithLifecycle(initialValue = null)
-            val isDarkTheme = when (settings?.themeMode) {
-                ThemeMode.DARK -> true
-                ThemeMode.LIGHT -> false
-                else -> isSystemInDarkTheme()
-            }
 
-            UmihiMusicTheme(darkTheme = isDarkTheme) {
+            UmihiMusicTheme(darkTheme = settings?.themeMode.isDark()) {
                 NavigationRoot(
                     modifier = Modifier.fillMaxSize()
                 )

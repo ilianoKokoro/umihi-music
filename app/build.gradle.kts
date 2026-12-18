@@ -252,4 +252,8 @@ dependencies {
 
     // Document File API
     implementation(libs.androidx.documentfile)
+
+    // Dynamic theme and palette
+    implementation(libs.material.kolor.material3)
+    implementation(libs.material.kolor.palette)
 }

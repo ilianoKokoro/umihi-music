@@ -80,6 +80,7 @@ object Constants {
     object Animation {
         const val NAVIGATION_DURATION = 200
         const val IMAGE_FADE_DURATION = 200
+        const val COLOR_FADE_DURATION = 300
     }
 
     object Auth {
