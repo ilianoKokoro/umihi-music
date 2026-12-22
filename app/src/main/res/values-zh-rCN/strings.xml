@@ -201,5 +201,5 @@
     <string name="github_setting_item_subtitle">查看源代码，报告问题，并在你喜欢的情况下给仓库一个星星</string>
     <string name="song_unavailable_message">歌曲不可用</string>
     <string name="database_desctruction_title">下载正在恢复</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">此更新更改了某些数据的存储方式，所以您的本地下载将在后台自动恢复。 要恢复播放列表, 只需重新下载它, 它会找到你已经下载过的下载.</string>
 </resources>
