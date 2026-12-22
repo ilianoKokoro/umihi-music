@@ -33,7 +33,7 @@ fun DatabaseDestructionDialog(
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     Text(
-                        text = stringResource(R.string.database_desctruction_text),
+                        text = stringResource(R.string.database_destruction_text),
                         style = MaterialTheme.typography.bodySmall
 
                     )

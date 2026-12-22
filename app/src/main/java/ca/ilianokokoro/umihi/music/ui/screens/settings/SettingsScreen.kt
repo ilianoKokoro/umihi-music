@@ -1,7 +1,9 @@
 package ca.ilianokokoro.umihi.music.ui.screens.settings
 
+import android.app.Activity
 import android.app.Application
 import android.text.format.Formatter
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -17,9 +19,14 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -34,6 +41,7 @@ import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.DiagnosticLog
 import ca.ilianokokoro.umihi.music.core.helpers.UmihiHelper.usedFraction
 import ca.ilianokokoro.umihi.music.core.managers.VersionManager
+import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys
 import ca.ilianokokoro.umihi.music.extensions.folderDisplayPath
 import ca.ilianokokoro.umihi.music.models.enums.ThemeMode
@@ -73,6 +81,8 @@ import ca.ilianokokoro.umihi.music.ui.screens.settings.components.BooleanSetting
 import ca.ilianokokoro.umihi.music.ui.screens.settings.components.SettingSpacer
 import ca.ilianokokoro.umihi.music.ui.screens.settings.components.SettingsItem
 import ca.ilianokokoro.umihi.music.ui.screens.settings.components.SettingsSection
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 
 @Composable
@@ -85,6 +95,11 @@ fun SettingsScreen(
         factory = SettingsViewModel.Factory(sharedViewModel, application)
     )
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val datastoreRepository = remember { DatastoreRepository(context) }
+    val resources = LocalResources.current
+
     val uiState = settingsViewModel.uiState.collectAsStateWithLifecycle().value
 
     // Refresh when returning to the screen
@@ -155,11 +170,35 @@ fun SettingsScreen(
                     SettingsSection(
                         title = stringResource(R.string.app_info)
                     ) {
+                        val clickCount = remember { mutableIntStateOf(0) }
+
                         SettingsItem(
                             title = stringResource(R.string.current_version),
                             subtitle = VersionManager.getVersionName(),
                             leadingIcon = info,
-                            onClick = { }
+                            onClick = {
+                                clickCount.intValue++
+                                if (clickCount.intValue == Constants.Locale.Special.CLICK_QUANTITY) {
+                                    scope.launch {
+                                        val oldSettings = datastoreRepository.settings.first()
+                                        datastoreRepository.save(
+                                            PreferenceKeys.USE_SPECIAL_LANGUAGE,
+                                            !oldSettings.useSpecialLanguage
+                                        )
+
+                                        Toast.makeText(
+                                            context,
+                                            if (oldSettings.useSpecialLanguage) {
+                                                resources.getString(R.string.special_language_disabled)
+                                            } else {
+                                                resources.getString(R.string.special_language_enabled)
+                                            },
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                        (context as Activity).recreate()
+                                    }
+                                }
+                            }
                         )
                         SettingSpacer()
                         SettingsItem(

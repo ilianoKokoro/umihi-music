@@ -8,6 +8,7 @@ import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.events.DatabaseEvents
+import ca.ilianokokoro.umihi.music.core.helpers.DownloadRecoveryHelper
 import ca.ilianokokoro.umihi.music.data.datasources.local.LocalPlaylistDataSource
 import ca.ilianokokoro.umihi.music.data.datasources.local.LocalSongDataSource
 import ca.ilianokokoro.umihi.music.data.datasources.local.VersionDataSource
@@ -15,11 +16,14 @@ import ca.ilianokokoro.umihi.music.models.PlaylistInfo
 import ca.ilianokokoro.umihi.music.models.PlaylistSongCrossRef
 import ca.ilianokokoro.umihi.music.models.Song
 import ca.ilianokokoro.umihi.music.models.Version
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @Database(
     entities = [Song::class, PlaylistInfo::class, PlaylistSongCrossRef::class, Version::class],
     version = Constants.Database.VERSION,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun songRepository(): LocalSongDataSource
@@ -53,6 +57,9 @@ abstract class AppDatabase : RoomDatabase() {
                         super.onDestructiveMigration(db)
                         ContextCompat.getMainExecutor(context).execute {
                             DatabaseEvents.notifyDestructiveMigration()
+                        }
+                        CoroutineScope(Dispatchers.IO).launch {
+                            DownloadRecoveryHelper.scanAndRestoreDownloads(context.applicationContext)
                         }
                     }
                 })

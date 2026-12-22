@@ -27,6 +27,10 @@ kotlinExtension.jvmToolchain {
     languageVersion.set(JavaLanguageVersion.of(21))
 }
 
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 android {
     namespace = "ca.ilianokokoro.umihi.music"
     compileSdk {

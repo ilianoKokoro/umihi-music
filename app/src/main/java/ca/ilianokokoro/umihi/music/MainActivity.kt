@@ -26,6 +26,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import ca.ilianokokoro.umihi.music.core.ApiResult
 import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.DiagnosticLog
+import ca.ilianokokoro.umihi.music.core.helpers.DownloadRecoveryHelper
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.core.managers.VersionManager
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
@@ -86,6 +87,9 @@ class MainActivity : ComponentActivity() {
             handleViewIntent(intent)
             checkForUpdate()
             DiagnosticLog.initialize(this)
+            lifecycleScope.launch {
+                DownloadRecoveryHelper.scanAndRestoreDownloads(applicationContext)
+            }
         }
 
         //    debugPrintDataStores()

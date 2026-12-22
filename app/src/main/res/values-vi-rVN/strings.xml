@@ -193,8 +193,8 @@
     <string name="reset">Đặt lại</string>
     <string name="download_location_warning_description">Việc thay đổi thư mục tải xuống có thể khiến ứng dụng mất dấu các bài hát đã tải xuống nếu các tệp của chúng bị di chuyển, đổi tên hoặc sửa đổi bên ngoài ứng dụng. Hãy đảm bảo giữ các tệp đã tải xuống ở thư mục gốc của chúng.</string>
     <string name="ok">Đồng Ý</string>
-    <string name="database_desctruction_title">Cần khôi phục lại các bản tải xuống</string>
-    <string name="database_desctruction_text">Bản cập nhật này đã thay đổi cách lưu trữ một số dữ liệu, do đó dữ liệu tải xuống cục bộ của bạn đã bị đặt lại. Các tệp đã tải xuống của bạn vẫn còn trên thiết bị.\n\nNhấn nút tải xuống trên danh sách phát đã tải xuống của bạn để khôi phục.</string>
+
+
     <string name="lyrics">Lời bài hát</string>
     <string name="no_lyrics_found">Không tìm thấy lời bài hát</string>
     <string name="discord_setting_item_title">Tham gia vào Discord</string>
