@@ -19,7 +19,7 @@
     <string name="error_details">تفاصيل الخطأ</string>
     <string name="user_error_request">يرجى الإبلاغ عن هذا التعطل عن طريق إنشاء مشكلة في GitHub أو النشر في ديسكورد الموسيقي Umihi.\nتأكد من تضمين السجلات من الزر \'تفاصيل الخطأ\'.</string>
     <string name="close">أغلق</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">طي المشغل</string>
     <string name="copy_logs">نسخ السجلات</string>
     <string name="copied">منسوخ</string>
     <string name="view_details">عرض التفاصيل</string>
@@ -200,6 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">عرض رمز المصدر، والإبلاغ عن المشكلات، وإعطاء المستودع نجمة إذا استمتعت به</string>
     <string name="song_unavailable_message">الأغنية غير متوفرة</string>
-    <string name="database_desctruction_title">Downloads are being restored</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
+    <string name="database_desctruction_title">يتم استعادة التحميلات</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
 </resources>
