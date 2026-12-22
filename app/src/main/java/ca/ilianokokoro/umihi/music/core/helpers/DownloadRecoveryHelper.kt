@@ -11,10 +11,14 @@ import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.models.Song
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
 object DownloadRecoveryHelper {
+
+    private val scanMutex = Mutex()
 
     private val FULL_FILENAME_REGEX = Regex(
         """^(.*) - (.*) \[([a-zA-Z0-9_-]+)]\.webm$""",
@@ -33,6 +37,12 @@ object DownloadRecoveryHelper {
     )
 
     suspend fun scanAndRestoreDownloads(context: Context): Int = withContext(Dispatchers.IO) {
+        scanMutex.withLock {
+            scanLocked(context)
+        }
+    }
+
+    private suspend fun scanLocked(context: Context): Int {
         var restoredCount = 0
         try {
             val songRepository = AppDatabase.getInstance(context).songRepository()
@@ -86,7 +96,7 @@ object DownloadRecoveryHelper {
 
             if (discoveredAudios.isEmpty()) {
                 printd("DownloadRecoveryHelper: No downloaded audio files found on disk.")
-                return@withContext 0
+                return 0
             }
 
             val songDataSource = SongDataSource()
@@ -102,6 +112,8 @@ object DownloadRecoveryHelper {
                     }
 
                 var finalSong = existingSong?.copy(
+                    title = existingSong.title.ifBlank { title },
+                    artists = existingSong.artists.ifBlank { artists },
                     audioFilePath = audioFilePath,
                     thumbnailPath = localThumbnailPath ?: existingSong.thumbnailPath
                 )
@@ -116,7 +128,10 @@ object DownloadRecoveryHelper {
 
                 // Fetch full online metadata to populate all model fields if missing or updating
                 val needsMetadataFetch =
-                    existingSong == null || existingSong.title.isBlank() || existingSong.duration.isBlank()
+                    existingSong == null ||
+                        existingSong.title.isBlank() ||
+                        existingSong.duration.isBlank() ||
+                        existingSong.duration == "0:00"
                 if (needsMetadataFetch) {
                     val remoteSong = try {
                         songDataSource.getSongInfo(youtubeId)
@@ -129,7 +144,7 @@ object DownloadRecoveryHelper {
                         )
                         null
                     }
-                    if (remoteSong != null) {
+                    if (remoteSong != null && remoteSong.title.isNotBlank()) {
                         val fetchedThumbnail = if (remoteSong.thumbnailHref.isNotBlank()) {
                             DownloadHelper.downloadImage(
                                 context,
@@ -141,8 +156,8 @@ object DownloadRecoveryHelper {
                         }
                         finalSong = finalSong.copy(
                             title = remoteSong.title,
-                            artists = remoteSong.artists,
-                            duration = remoteSong.duration,
+                            artists = remoteSong.artists.ifBlank { finalSong.artists },
+                            duration = remoteSong.duration.ifBlank { finalSong.duration },
                             thumbnailHref = remoteSong.thumbnailHref.ifBlank { finalSong.thumbnailHref },
                             thumbnailPath = fetchedThumbnail?.path
                                 ?: finalSong.thumbnailPath
@@ -150,18 +165,20 @@ object DownloadRecoveryHelper {
                             isExplicit = remoteSong.isExplicit,
                             isAvailable = remoteSong.isAvailable
                         )
+                    } else if (remoteSong != null) {
+                        printe("DownloadRecoveryHelper: Ignoring empty metadata for [$youtubeId]")
                     }
                 }
 
                 val hasChanges = existingSong == null ||
-                        existingSong.title != finalSong.title ||
-                        existingSong.artists != finalSong.artists ||
-                        existingSong.duration != finalSong.duration ||
-                        existingSong.thumbnailHref != finalSong.thumbnailHref ||
-                        existingSong.thumbnailPath != finalSong.thumbnailPath ||
-                        existingSong.audioFilePath != finalSong.audioFilePath ||
-                        existingSong.isExplicit != finalSong.isExplicit ||
-                        existingSong.isAvailable != finalSong.isAvailable
+                    existingSong.title != finalSong.title ||
+                    existingSong.artists != finalSong.artists ||
+                    existingSong.duration != finalSong.duration ||
+                    existingSong.thumbnailHref != finalSong.thumbnailHref ||
+                    existingSong.thumbnailPath != finalSong.thumbnailPath ||
+                    existingSong.audioFilePath != finalSong.audioFilePath ||
+                    existingSong.isExplicit != finalSong.isExplicit ||
+                    existingSong.isAvailable != finalSong.isAvailable
 
                 if (hasChanges) {
                     songRepository.create(finalSong)
@@ -175,7 +192,7 @@ object DownloadRecoveryHelper {
             printe("DownloadRecoveryHelper: Error during download scan/recovery", exception = e)
         }
 
-        return@withContext restoredCount
+        return restoredCount
     }
 
     private fun parseAudioFile(fileName: String, filePath: String): DiscoveredAudio? {
