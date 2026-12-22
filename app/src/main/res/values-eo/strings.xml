@@ -201,5 +201,5 @@
     <string name="github_setting_item_subtitle">View da souwce code, wepowt issues, n give da wepo a staw if you enjoy it :3</string>
     <string name="song_unavailable_message">Song unavaiwabwe</string>
     <string name="database_desctruction_title">Downwoads awe bein westowed</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">Dis upwdate changed how some dwata is stowed, so youw wocaw downwoads awe bein automagically westowed in da backgwound :3 To westowe a pwaywist, simpwy downwoad it again n it wiw find da downwoads you awweady have.</string>
 </resources>
