@@ -201,5 +201,5 @@
     <string name="github_setting_item_subtitle">Tarkastele lähdekoodia, raportoi ongelmia ja anna repolle tähti, jos nautit siitä</string>
     <string name="song_unavailable_message">Kappale ei käytettävissä</string>
     <string name="database_desctruction_title">Lataukset palautetaan</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">Tämä päivitys on muuttunut, miten tietoja tallennetaan, joten paikalliset lataukset palautetaan automaattisesti taustalle. Voit palauttaa soittolistan, lataa se uudelleen, ja se löytää latauksia sinulla jo on.</string>
 </resources>
