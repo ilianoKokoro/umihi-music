@@ -193,8 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">Cambiar la carpeta de descargas puede hacer que la aplicación deje de reconocer las canciones descargadas si sus archivos se mueven, renombran o modifican fuera de la aplicación. Asegúrate de mantener los archivos descargados en su ubicación original y sin modificaciones.</string>
     <string name="ok">Ok</string>
-
-
     <string name="lyrics">Letras</string>
     <string name="no_lyrics_found">No se encontraron letras</string>
     <string name="discord_setting_item_title">Únete a la Discord</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Ver el código fuente, reportar problemas, y darle una estrella al repositorio si te gusta</string>
     <string name="song_unavailable_message">Canción no disponible</string>
+    <string name="database_desctruction_title">Downloads are being restored</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
 </resources>
