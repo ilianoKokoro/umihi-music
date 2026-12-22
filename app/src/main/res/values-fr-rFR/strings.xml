@@ -201,5 +201,5 @@
     <string name="github_setting_item_subtitle">Consultez le code source, signalez les problèmes et ajoutez une étoile au dépôt si vous l\'appréciez</string>
     <string name="song_unavailable_message">Chanson indisponible</string>
     <string name="database_desctruction_title">Les téléchargements sont en cours de rétablissement</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">Cette mise à jour a modifié la manière dont certaines données sont stockées ; vos fichiers téléchargés localement sont donc automatiquement restaurés en arrière-plan. Pour restaurer une playlist, il vous suffit de la télécharger à nouveau : l\'application détectera alors les fichiers que vous possédez déjà.</string>
 </resources>
