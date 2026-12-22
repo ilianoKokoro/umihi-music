@@ -250,8 +250,8 @@ object Constants {
         const val RETRY_DELAY = 1000
         const val SOFT_TRIES_PER_CLIENT = 2
         const val HARD_TRIES_PER_CLIENT = 5
-        const val YOUTUBE_URL_PREFIX = "https://www.youtube.com/watch?v="
         const val ORIGIN = "https://music.youtube.com"
+        const val YOUTUBE_URL_PREFIX = "$ORIGIN/watch?v="
         const val API_KEY = "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX30"
         const val USER_AGENT =
             "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
@@ -345,8 +345,7 @@ object Constants {
         }
 
         object PlayerInfo {
-            const val URL =
-                "https://www.youtube.com/youtubei/v1/player?prettyPrint=false"
+            const val URL = "${ORIGIN}/youtubei/v1/player?prettyPrint=false"
 
 
             // Disabled as it was causing issues
@@ -372,7 +371,7 @@ object Constants {
         }
 
         object Search {
-            const val URL = "https://music.youtube.com/youtubei/v1/search?prettyPrint=false"
+            const val URL = "${ORIGIN}/youtubei/v1/search?prettyPrint=false"
             const val FILTER = "EgWKAQIIAWoSEAMQBBAQEAUQFRAKEAkQERAO"
         }
 
@@ -382,7 +381,7 @@ object Constants {
 
         object SearchAutocomplete {
             const val URL =
-                "https://music.youtube.com/youtubei/v1/music/get_search_suggestions?prettyPrint=false"
+                "${ORIGIN}/youtubei/v1/music/get_search_suggestions?prettyPrint=false"
         }
 
     }
