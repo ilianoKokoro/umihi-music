@@ -208,6 +208,7 @@
     <string name="github_setting_item_subtitle">View the source code, report issues, and give the repo a star if you enjoy it</string>
     <string name="song_unavailable_message">Song unavailable</string>
     <string name="database_desctruction_title">Downloads are being restored</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+
 
 </resources>
