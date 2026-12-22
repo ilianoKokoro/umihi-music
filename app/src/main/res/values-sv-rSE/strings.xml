@@ -19,7 +19,7 @@
     <string name="error_details">Detaljer om fel</string>
     <string name="user_error_request">Rapportera denna krasch genom att skapa ett problem på GitHub eller posta i Umihi Music Discord.\nSe till att inkludera loggarna från knappen \"Feldetaljer\".</string>
     <string name="close">Stäng</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Komprimera spelare</string>
     <string name="copy_logs">Kopiera loggar</string>
     <string name="copied">Kopierad</string>
     <string name="view_details">Visa detaljer</string>
@@ -200,6 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Visa källkoden, rapportera problem, och ge repo en stjärna om du gillar det</string>
     <string name="song_unavailable_message">Låten är inte tillgänglig</string>
-    <string name="database_desctruction_title">Downloads are being restored</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
+    <string name="database_desctruction_title">Nedladdningar återställs</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
 </resources>
