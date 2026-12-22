@@ -19,7 +19,7 @@
     <string name="error_details">エラーの詳細</string>
     <string name="user_error_request">GitHub 上で問題を作成するか、Umihi Music Discordに投稿して、このクラッシュを報告してください。\n「エラーの詳細」ボタンのログを必ず記載してください。</string>
     <string name="close">閉じる</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">プレイヤーを折りたたむ</string>
     <string name="copy_logs">ログをコピー</string>
     <string name="copied">コピーしました</string>
     <string name="view_details">詳細を表示</string>
@@ -193,8 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">ダウンロードフォルダを変更すると、ファイルが移動、名前変更、またはアプリ外で変更された場合、ダウンロードした曲を追跡できなくなる可能性があります。 ダウンロードしたファイルは元の場所に保管し、変更されないようにしてください。</string>
     <string name="ok">OK</string>
-
-
     <string name="lyrics">歌詞</string>
     <string name="no_lyrics_found">歌詞が見つかりません</string>
     <string name="discord_setting_item_title">Discordに参加する</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">ソースコードを表示し、問題を報告し、レポを楽しむならスターにする</string>
     <string name="song_unavailable_message">曲が利用できません</string>
+    <string name="database_desctruction_title">ダウンロードが復元されています</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
 </resources>

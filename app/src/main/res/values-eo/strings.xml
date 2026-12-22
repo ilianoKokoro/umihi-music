@@ -193,8 +193,6 @@
     <string name="reset">Weset</string>
     <string name="download_location_warning_description">Changin da downwoad fowdew may cause da app to wose twack of downwoaded swongs if theiw fiwes awe moved, wenamed, ow modified outside da app. Make suwe to keep youw downwoaded fiwes in theiw owiginal wocation and unchanged.</string>
     <string name="ok">OKI</string>
-
-
     <string name="lyrics">Wywics</string>
     <string name="no_lyrics_found">Nyo wywics fwound</string>
     <string name="discord_setting_item_title">Join da Discowd</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">GitHub wepositowy</string>
     <string name="github_setting_item_subtitle">View da souwce code, wepowt issues, n give da wepo a staw if you enjoy it :3</string>
     <string name="song_unavailable_message">Song unavaiwabwe</string>
+    <string name="database_desctruction_title">Downwoads awe bein westowed</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
 </resources>
