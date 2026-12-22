@@ -19,7 +19,7 @@
     <string name="error_details">Fout details</string>
     <string name="user_error_request">Gelieve deze crash te melden door een probleem op GitHub aan te maken of in de Umihi Music Discord te posten.\nzorg ervoor dat de logs van de \'Foutdetails\' knop worden opgenomen.</string>
     <string name="close">Afsluiten</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Speler inklappen</string>
     <string name="copy_logs">Logboeken kopiëren</string>
     <string name="copied">Gekoppeld</string>
     <string name="view_details">Details bekijken</string>
@@ -193,8 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">Door het wijzigen van de downloadmap kan de app het nummer van de gedownloade nummers verliezen als hun bestanden worden verplaatst, hernoemd, of gewijzigd buiten de app. Zorg ervoor dat je gedownloade bestanden op hun oorspronkelijke locatie en ongewijzigd blijven.</string>
     <string name="ok">Ok</string>
-
-
     <string name="lyrics">Songteksten</string>
     <string name="no_lyrics_found">Geen songteksten gevonden</string>
     <string name="discord_setting_item_title">Deelnemen aan Discord</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Bekijk de broncode, meld problemen en geef de repo een ster als je het leuk vindt</string>
     <string name="song_unavailable_message">Nummer niet beschikbaar</string>
+    <string name="database_desctruction_title">Downloads worden teruggezet</string>
+    <string name="database_destruction_text">Deze update veranderde hoe sommige gegevens worden opgeslagen, zodat uw lokale downloads automatisch worden hersteld op de achtergrond. Om een afspeellijst te herstellen download je het gewoon opnieuw en vind je de downloads die je al hebt.</string>
 </resources>

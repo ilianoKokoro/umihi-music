@@ -19,7 +19,7 @@
     <string name="error_details">Detalles del error</string>
     <string name="user_error_request">Por favor, informa sobre este fallo creando un issue en GitHub o publicándolo en el Discord de Umihi Music.\nAsegúrate de incluir los registros que aparecen en el botón \"Detalles del error\".</string>
     <string name="close">Cerrar</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Colapsar reproductor</string>
     <string name="copy_logs">Copiar registros</string>
     <string name="copied">Copiado</string>
     <string name="view_details">Ver detalles</string>
@@ -193,8 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">Cambiar la carpeta de descargas puede hacer que la aplicación deje de reconocer las canciones descargadas si sus archivos se mueven, renombran o modifican fuera de la aplicación. Asegúrate de mantener los archivos descargados en su ubicación original y sin modificaciones.</string>
     <string name="ok">Ok</string>
-
-
     <string name="lyrics">Letras</string>
     <string name="no_lyrics_found">No se encontraron letras</string>
     <string name="discord_setting_item_title">Únete a la Discord</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Ver el código fuente, reportar problemas, y darle una estrella al repositorio si te gusta</string>
     <string name="song_unavailable_message">Canción no disponible</string>
+    <string name="database_desctruction_title">Se están restaurando las descargas</string>
+    <string name="database_destruction_text">Esta actualización ha cambiado la forma en que se almacenan algunos datos, por lo que sus descargas locales se restauran automáticamente en segundo plano. Para restaurar una lista de reproducción, simplemente descárguela de nuevo, y encontrará las descargas que ya tiene.</string>
 </resources>

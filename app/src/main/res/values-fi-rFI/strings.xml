@@ -19,7 +19,7 @@
     <string name="error_details">Virheen Tiedot</string>
     <string name="user_error_request">Ilmoita tästä kaatumisesta luomalla ongelma GitHubissa tai lähettämällä viestejä Umihi Music Discordiin.\nVarmista että sisällytät lokit virheen yksityiskohdista -painikkeesta.</string>
     <string name="close">Sulje</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Tiivistä soitin</string>
     <string name="copy_logs">Kopioi lokit</string>
     <string name="copied">Kopioitu</string>
     <string name="view_details">Näytä Yksityiskohdat</string>
@@ -193,8 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">Latauskansion vaihtaminen voi aiheuttaa sen, että sovellus menettää jälkensä ladatuista kappaleista, jos sen tiedostoja siirretään, nimetään uudelleen tai muokataan sovelluksen ulkopuolella. Varmista, että lataamasi tiedostot pysyvät alkuperäisessä sijainnissa ja muuttumattomina.</string>
     <string name="ok">Ok</string>
-
-
     <string name="lyrics">Sanoitukset</string>
     <string name="no_lyrics_found">Sanoituksia ei löytynyt</string>
     <string name="discord_setting_item_title">Liity Discordiin</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Tarkastele lähdekoodia, raportoi ongelmia ja anna repolle tähti, jos nautit siitä</string>
     <string name="song_unavailable_message">Kappale ei käytettävissä</string>
+    <string name="database_desctruction_title">Lataukset palautetaan</string>
+    <string name="database_destruction_text">Tämä päivitys on muuttunut, miten tietoja tallennetaan, joten paikalliset lataukset palautetaan automaattisesti taustalle. Voit palauttaa soittolistan, lataa se uudelleen, ja se löytää latauksia sinulla jo on.</string>
 </resources>

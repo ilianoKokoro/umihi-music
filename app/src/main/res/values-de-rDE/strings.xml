@@ -19,7 +19,7 @@
     <string name="error_details">Fehlerdetails</string>
     <string name="user_error_request">Bitte melde diesen Absturz, indem du ein Problem auf GitHub erstellst oder in der Umihi Music Discord schreibst.\nStellen Sie sicher, dass die Logs von der Schaltfläche \'Fehlerdetails\' eingefügt werden.</string>
     <string name="close">Schließen</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Spieler einklappen</string>
     <string name="copy_logs">Logs kopieren</string>
     <string name="copied">Kopiert</string>
     <string name="view_details">Details anzeigen</string>
@@ -193,7 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">Das Ändern des Download-Ordners kann dazu führen, dass die App den Track der heruntergeladenen Songs verliert, wenn ihre Dateien außerhalb der App verschoben, umbenannt oder geändert werden. Vergewissern Sie sich, dass Ihre heruntergeladenen Dateien in ihrem ursprünglichen Speicherort bleiben und unverändert bleiben.</string>
     <string name="ok">Ok</string>
-
     <string name="lyrics">Songtext</string>
     <string name="no_lyrics_found">Keine Songtexte gefunden</string>
     <string name="discord_setting_item_title">Trete dem Discord bei</string>
@@ -201,4 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Zeige den Quellcode, melde Probleme und gib dem Repo einen Stern, wenn es dir gefällt</string>
     <string name="song_unavailable_message">Song nicht verfügbar</string>
+    <string name="database_desctruction_title">Downloads werden wiederhergestellt</string>
+    <string name="database_destruction_text">Dieses Update hat die Speicherung einiger Daten geändert, so dass Ihre lokalen Downloads automatisch im Hintergrund wiederhergestellt werden. Um eine Wiedergabeliste wiederherzustellen, laden Sie sie einfach erneut herunter und finden Sie die Downloads, die Sie bereits haben.</string>
 </resources>

@@ -19,7 +19,7 @@
     <string name="error_details">Detalhes do erro</string>
     <string name="user_error_request">Por favor, reporte este erro criando uma issue no Github ou publicando uma mensagem no Discord do Umihi Music.\nCertifique-se de incluir os registros disponíveis no botão \'Detalhes do Erro\'.</string>
     <string name="close">Fechar</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Recolher jogador</string>
     <string name="copy_logs">Copiar logs</string>
     <string name="copied">Copiado</string>
     <string name="view_details">Visualizar Detalhes</string>
@@ -193,8 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">Alterar a pasta de download pode fazer com que o app perca as músicas baixadas se os arquivos forem movidos, renomeados ou modificados fora do app. Certifique-se de manter seus arquivos baixados no local original e inalterados.</string>
     <string name="ok">Certo</string>
-
-
     <string name="lyrics">Letras</string>
     <string name="no_lyrics_found">Nenhuma letra encontrada</string>
     <string name="discord_setting_item_title">Junte-se ao Discord</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Ver o código-fonte, reportar problemas e dar ao repositório uma estrela se você curti-lo</string>
     <string name="song_unavailable_message">Música indisponível</string>
+    <string name="database_desctruction_title">Os downloads estão sendo restaurados</string>
+    <string name="database_destruction_text">Esta atualização mudou a forma como alguns dados são armazenados, de modo que seus downloads locais estão sendo automaticamente restaurados em segundo plano. Para restaurar uma playlist, simplesmente faça o download novamente e ele encontrará os downloads que você já possui.</string>
 </resources>

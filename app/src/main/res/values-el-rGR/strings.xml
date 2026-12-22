@@ -19,7 +19,7 @@
     <string name="error_details">Λεπτομέρειες Σφάλματος</string>
     <string name="user_error_request">Παρακαλώ αναφέρετε αυτή την κατάρρευση δημιουργώντας ένα πρόβλημα στο GitHub ή δημοσιεύοντας στο Umihi Music Discord.\nΒεβαιωθείτε ότι συμπεριλάβετε τα αρχεία καταγραφής από το κουμπί \'Λεπτομέρειες σφάλματος\'.</string>
     <string name="close">Κλείσιμο</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Σύμπτυξη παίκτη</string>
     <string name="copy_logs">Αντιγραφή αρχείων καταγραφής</string>
     <string name="copied">Αντιγράφηκε</string>
     <string name="view_details">Προβολή Λεπτομερειών</string>
@@ -193,8 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">Αλλάζοντας το φάκελο λήψεων μπορεί η εφαρμογή να χάσει το κομμάτι των κατεβασμένων τραγουδιών αν τα αρχεία τους μετακινηθούν, μετονομαστούν ή τροποποιηθούν έξω από την εφαρμογή. Βεβαιωθείτε ότι κρατάτε τα κατεβασμένα αρχεία σας στην αρχική τους τοποθεσία και αμετάβλητα.</string>
     <string name="ok">Εντάξει</string>
-
-
     <string name="lyrics">Στίχοι</string>
     <string name="no_lyrics_found">Δεν βρέθηκαν στίχοι</string>
     <string name="discord_setting_item_title">Γίνετε μέλος του Discord</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Δείτε τον πηγαίο κώδικα, αναφέρετε ζητήματα και δώστε στο repo ένα αστέρι αν τον απολαύσετε</string>
     <string name="song_unavailable_message">Μη διαθέσιμο τραγούδι</string>
+    <string name="database_desctruction_title">Γίνεται επαναφορά των λήψεων</string>
+    <string name="database_destruction_text">Αυτή η ενημέρωση άλλαξε τον τρόπο αποθήκευσης ορισμένων δεδομένων, έτσι ώστε οι τοπικές λήψεις σας να αποκαθίστανται αυτόματα στο παρασκήνιο. Για να επαναφέρετε μια λίστα αναπαραγωγής, απλά κατεβάστε την ξανά, και θα βρείτε τις λήψεις που έχετε ήδη.</string>
 </resources>
