@@ -19,7 +19,7 @@
     <string name="error_details">Fejl Detaljer</string>
     <string name="user_error_request">Rapporter venligst dette nedbrud ved at oprette et problem på GitHub eller udstationering i Umihi Music Discord.\nSørg for at inkludere logs fra \'Fejldetaljer\' knappen.</string>
     <string name="close">Luk</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Sammenfold spiller</string>
     <string name="copy_logs">Kopier logs</string>
     <string name="copied">Kopieret</string>
     <string name="view_details">Vis Detaljer</string>
@@ -200,6 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Se kildekoden, rapportproblemer, og giv repo en stjerne, hvis du nyder det</string>
     <string name="song_unavailable_message">Sang utilgængelig</string>
-    <string name="database_desctruction_title">Downloads are being restored</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
+    <string name="database_desctruction_title">Downloads gendannes</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
 </resources>
