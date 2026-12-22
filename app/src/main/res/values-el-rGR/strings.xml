@@ -201,5 +201,5 @@
     <string name="github_setting_item_subtitle">Δείτε τον πηγαίο κώδικα, αναφέρετε ζητήματα και δώστε στο repo ένα αστέρι αν τον απολαύσετε</string>
     <string name="song_unavailable_message">Μη διαθέσιμο τραγούδι</string>
     <string name="database_desctruction_title">Γίνεται επαναφορά των λήψεων</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">Αυτή η ενημέρωση άλλαξε τον τρόπο αποθήκευσης ορισμένων δεδομένων, έτσι ώστε οι τοπικές λήψεις σας να αποκαθίστανται αυτόματα στο παρασκήνιο. Για να επαναφέρετε μια λίστα αναπαραγωγής, απλά κατεβάστε την ξανά, και θα βρείτε τις λήψεις που έχετε ήδη.</string>
 </resources>
