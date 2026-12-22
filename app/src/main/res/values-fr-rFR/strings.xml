@@ -200,6 +200,6 @@
     <string name="github_setting_item_title">Dépôt GitHub</string>
     <string name="github_setting_item_subtitle">Consultez le code source, signalez les problèmes et ajoutez une étoile au dépôt si vous l\'appréciez</string>
     <string name="song_unavailable_message">Chanson indisponible</string>
-    <string name="database_desctruction_title">Downloads are being restored</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
+    <string name="database_desctruction_title">Les téléchargements sont en cours de rétablissement</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
 </resources>
