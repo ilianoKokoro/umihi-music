@@ -19,7 +19,7 @@
     <string name="error_details">Podrobnosti o chybě</string>
     <string name="user_error_request">Prosím nahlaste tuto chybu vytvořením problému na GitHubu nebo přidáním do Umihi Music Discordu.\nUjistěte se, že přidáte logy z tlačítka \'Podrobnosti o chybě\'.</string>
     <string name="close">Zavřít</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Sbalit přehrávač</string>
     <string name="copy_logs">Kopírovat logy</string>
     <string name="copied">Zkopírováno</string>
     <string name="view_details">Zobrazit detaily</string>
@@ -200,6 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Zobrazit zdrojový kód, nahlásit problémy a dát repozitáři hvězdičku, pokud se vám to líbí</string>
     <string name="song_unavailable_message">Skladba není k dispozici</string>
-    <string name="database_desctruction_title">Downloads are being restored</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
+    <string name="database_desctruction_title">Stahování se obnovuje</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
 </resources>
