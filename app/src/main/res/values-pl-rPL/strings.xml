@@ -201,5 +201,5 @@
     <string name="github_setting_item_subtitle">Zobacz kod źródłowy, zgłoś problemy i nadaj gwiazdkę repozytorium, jeżeli ci się podoba</string>
     <string name="song_unavailable_message">Utwór niedostępny</string>
     <string name="database_desctruction_title">Pobieranie jest przywracane</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">Ta aktualizacja zmieniła sposób przechowywania niektórych danych, aby Twoje lokalne pliki zostały automatycznie przywrócone w tle. Aby przywrócić playlistę, po prostu pobierz ją ponownie i znajdziesz już pobrane pliki.</string>
 </resources>
