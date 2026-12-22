@@ -19,7 +19,7 @@
     <string name="error_details">Detalhes do erro</string>
     <string name="user_error_request">Por favor, reporte este erro criando uma issue no Github ou publicando uma mensagem no Discord do Umihi Music.\nCertifique-se de incluir os registros disponíveis no botão \'Detalhes do Erro\'.</string>
     <string name="close">Fechar</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Recolher jogador</string>
     <string name="copy_logs">Copiar logs</string>
     <string name="copied">Copiado</string>
     <string name="view_details">Visualizar Detalhes</string>
@@ -200,6 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Ver o código-fonte, reportar problemas e dar ao repositório uma estrela se você curti-lo</string>
     <string name="song_unavailable_message">Música indisponível</string>
-    <string name="database_desctruction_title">Downloads are being restored</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
+    <string name="database_desctruction_title">Os downloads estão sendo restaurados</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
 </resources>
