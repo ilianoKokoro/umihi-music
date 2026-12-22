@@ -2,8 +2,7 @@ package ca.ilianokokoro.umihi.music.core.youtube
 
 import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.offsetAt
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -78,7 +77,7 @@ object YoutubeAuthHelper {
 
         val now = Clock.System.now()
         val nowMs = now.toEpochMilliseconds()
-        val tz = TimeZone.currentSystemDefault()
+        val tz = TimeZoneContext.System.currentTimeZone()
         val utcOffsetMinutes = tz.offsetAt(now).totalSeconds / 60
 
         val headers = mutableMapOf(

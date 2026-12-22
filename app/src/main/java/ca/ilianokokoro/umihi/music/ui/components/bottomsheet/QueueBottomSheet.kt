@@ -22,7 +22,6 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -43,7 +42,6 @@ import ca.ilianokokoro.umihi.music.ui.components.SheetHeader
 import ca.ilianokokoro.umihi.music.ui.components.song.QueueSongListItem
 import ca.ilianokokoro.umihi.music.ui.icons.queue_music
 import ca.ilianokokoro.umihi.music.ui.icons.sensors
-import kotlinx.coroutines.launch
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
@@ -65,22 +63,22 @@ fun QueueBottomSheet(
     var mutableSongList by remember(songs) { mutableStateOf(songs) }
     var startIndex by remember { mutableIntStateOf(0) }
 
-    val lazyListState = rememberLazyListState()
+    val initialIndex = remember {
+        val indexToScroll = if (currentIndex in songs.indices) {
+            currentIndex
+        } else {
+            PlayerManager.currentController?.currentMediaItemIndex ?: 0
+        }
+        indexToScroll.coerceIn(0, (songs.size - 1).coerceAtLeast(0))
+    }
+
+    val lazyListState = rememberLazyListState(initialFirstVisibleItemIndex = initialIndex)
     val reorderableLazyListState = rememberReorderableLazyListState(lazyListState) { from, to ->
         mutableSongList = mutableSongList.toMutableList().apply {
             add(to.index, removeAt(from.index))
         }
 
         hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
-    }
-
-    LaunchedEffect(Unit) {
-        this.launch {
-            val indexToScroll =
-                PlayerManager.currentController?.currentMediaItemIndex ?: return@launch
-
-            lazyListState.animateScrollToItem(index = indexToScroll)
-        }
     }
 
     ModalBottomSheet(
