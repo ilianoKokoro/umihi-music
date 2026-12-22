@@ -201,5 +201,5 @@
     <string name="github_setting_item_subtitle">عرض رمز المصدر، والإبلاغ عن المشكلات، وإعطاء المستودع نجمة إذا استمتعت به</string>
     <string name="song_unavailable_message">الأغنية غير متوفرة</string>
     <string name="database_desctruction_title">يتم استعادة التحميلات</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">غيّر هذا التحديث كيفية تخزين بعض البيانات، لذلك يتم استعادة التنزيلات المحلية تلقائيًا في الخلفية. لاستعادة قائمة التشغيل، ببساطة قم بتحميلها مرة أخرى، وستجد التنزيلات التي لديك.</string>
 </resources>
