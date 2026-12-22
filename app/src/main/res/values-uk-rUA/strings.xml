@@ -19,7 +19,7 @@
     <string name="error_details">Відомості про помилку</string>
     <string name="user_error_request">Будь ласка, повідомте про цю аварію, створивши проблему на GitHub або розмістивши в Umihi Music Discord.\nПереконайтеся, що в ньому включені логи з кнопки \"Детальніше\".</string>
     <string name="close">Закрити</string>
-    <string name="collapse_player">Collapse player</string>
+    <string name="collapse_player">Згорнути гравця</string>
     <string name="copy_logs">Копіювати логи</string>
     <string name="copied">Скопійовано</string>
     <string name="view_details">Переглянути подробиці</string>
@@ -200,6 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Перегляньте вихідний код, повідомте про проблеми та зазначте зірку, якщо вам подобається цей код</string>
     <string name="song_unavailable_message">Пісня недоступна</string>
-    <string name="database_desctruction_title">Downloads are being restored</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
+    <string name="database_desctruction_title">Завантаження відновлюються</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
 </resources>
