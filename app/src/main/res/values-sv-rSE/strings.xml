@@ -201,5 +201,5 @@
     <string name="github_setting_item_subtitle">Visa källkoden, rapportera problem, och ge repo en stjärna om du gillar det</string>
     <string name="song_unavailable_message">Låten är inte tillgänglig</string>
     <string name="database_desctruction_title">Nedladdningar återställs</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">Denna uppdatering ändrade hur vissa data lagras, så dina lokala nedladdningar återställs automatiskt i bakgrunden. För att återställa en spellista, helt enkelt ladda ner den igen, och det kommer att hitta de nedladdningar du redan har.</string>
 </resources>
