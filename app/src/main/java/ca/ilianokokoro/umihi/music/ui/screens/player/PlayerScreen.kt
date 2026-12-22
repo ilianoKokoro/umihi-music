@@ -70,9 +70,7 @@ import ca.ilianokokoro.umihi.music.ui.icons.share
 import ca.ilianokokoro.umihi.music.ui.screens.player.components.PlayerActionButtons
 import ca.ilianokokoro.umihi.music.ui.screens.player.components.PlayerControls
 import ca.ilianokokoro.umihi.music.ui.screens.player.components.TopPlayer
-import ca.ilianokokoro.umihi.music.ui.theme.AdaptivePlayerTheme
 import ca.ilianokokoro.umihi.music.ui.theme.getAdaptiveBackground
-import ca.ilianokokoro.umihi.music.ui.theme.rememberArtworkColor
 
 @Composable
 fun PlayerScreen(
@@ -92,20 +90,17 @@ fun PlayerScreen(
     val playbackProgress by playerViewModel.playbackProgress.collectAsState()
     var addToPlaylistSong by remember { mutableStateOf<Song?>(null) }
 
-    val imageHref = currentSong?.thumbnailPath ?: currentSong?.thumbnailHref
-    val artworkColor = rememberArtworkColor(imageHref)
-    AdaptivePlayerTheme(color = artworkColor, theme = uiState.themeMode) {
-        Scaffold(
-            modifier = Modifier
-                .background(getAdaptiveBackground(MaterialTheme.colorScheme))
-                .padding(
-                    start = 8.dp,
-                    end = 8.dp,
-                    bottom = 10.dp
-                ),
-            containerColor = Color.Transparent,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ) { paddingValues ->
+    Scaffold(
+        modifier = modifier
+            .background(getAdaptiveBackground(MaterialTheme.colorScheme))
+            .padding(
+                start = 8.dp,
+                end = 8.dp,
+                bottom = 10.dp
+            ),
+        containerColor = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) { paddingValues ->
             Box(
                 modifier = modifier
                     .fillMaxSize()
@@ -302,7 +297,6 @@ fun PlayerScreen(
             )
         }
     }
-}
 
 @Composable
 fun Thumbnail(

@@ -43,10 +43,14 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.lerp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.extensions.placedWhen
 import ca.ilianokokoro.umihi.music.ui.screens.player.PlayerScreen
+import ca.ilianokokoro.umihi.music.ui.screens.player.PlayerViewModel
+import ca.ilianokokoro.umihi.music.ui.theme.AdaptivePlayerTheme
+import ca.ilianokokoro.umihi.music.ui.theme.rememberArtworkColor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
@@ -89,6 +93,13 @@ fun ExpandablePlayer(
     onClose: () -> Unit,
     bottomBar: @Composable () -> Unit = {},
 ) {
+    val playerViewModel: PlayerViewModel = viewModel(
+        factory = PlayerViewModel.Factory(application = application)
+    )
+    val uiState = playerViewModel.uiState.collectAsStateWithLifecycle().value
+    val currentSong = uiState.queue.getOrNull(uiState.currentIndex)
+    val imageHref = currentSong?.thumbnailPath ?: currentSong?.thumbnailHref
+    val artworkColor = rememberArtworkColor(imageHref)
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val density = LocalDensity.current
@@ -219,87 +230,90 @@ fun ExpandablePlayer(
                 progress
             )
 
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .offset { IntOffset(0, offsetPx.roundToInt()) }
-                    .padding(horizontal = sidePadding)
-                    .height(cardHeight)
-                    .draggable(
-                        state = dragState,
-                        orientation = Orientation.Vertical,
-                        onDragStarted = {
-                            grab.value = scope.launch { state.anchoredDrag { awaitCancellation() } }
-                        },
-                        onDragStopped = { velocity ->
-                            grab.value?.cancel()
-                            grab.value = null
-
-                            val offset = state.requireOffset()
-                            val target = when {
-                                // Flick up: next anchor above
-                                velocity <= -flingPx ->
-                                    if (offset > collapsedPx) PlayerAnchor.Collapsed else PlayerAnchor.Expanded
-
-                                // Flick down: next anchor below
-                                velocity >= flingPx ->
-                                    if (offset < collapsedPx) PlayerAnchor.Collapsed else PlayerAnchor.Dismissed
-
-                                // Slow release: position decides
-                                offset >= collapsedPx ->
-                                    if (offset - collapsedPx >= (dismissedPx - collapsedPx) * ExpandablePlayerSpec.DISMISS_POSITION_THRESHOLD)
-                                        PlayerAnchor.Dismissed else PlayerAnchor.Collapsed
-
-                                else ->
-                                    if (offset <= collapsedPx * ExpandablePlayerSpec.EXPAND_POSITION_THRESHOLD)
-                                        PlayerAnchor.Expanded else PlayerAnchor.Collapsed
-                            }
-                            settle(target)
-                        }
-                    )
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        enabled = state.settledValue == PlayerAnchor.Collapsed
-                    ) {
-                        settle(PlayerAnchor.Expanded)
-                    },
-                shape = RoundedCornerShape(cornerRadius),
-                colors = CardDefaults.cardColors(
-                    containerColor = lerpColor(
-                        MaterialTheme.colorScheme.surfaceContainerHighest,
-                        MaterialTheme.colorScheme.surfaceContainerLow,
-                        progress
-                    )
-                ),
-                elevation = CardDefaults.cardElevation(ExpandablePlayerSpec.CARD_ELEVATION)
-            ) {
-                Box(
-                    Modifier
+            AdaptivePlayerTheme(color = artworkColor, theme = uiState.themeMode) {
+                Card(
+                    modifier = Modifier
                         .fillMaxWidth()
-                        .wrapContentHeight(Alignment.Top, unbounded = true)
-                        .height(fullHeight)
+                        .offset { IntOffset(0, offsetPx.roundToInt()) }
+                        .padding(horizontal = sidePadding)
+                        .height(cardHeight)
+                        .draggable(
+                            state = dragState,
+                            orientation = Orientation.Vertical,
+                            onDragStarted = {
+                                grab.value = scope.launch { state.anchoredDrag { awaitCancellation() } }
+                            },
+                            onDragStopped = { velocity ->
+                                grab.value?.cancel()
+                                grab.value = null
+
+                                val offset = state.requireOffset()
+                                val target = when {
+                                    // Flick up: next anchor above
+                                    velocity <= -flingPx ->
+                                        if (offset > collapsedPx) PlayerAnchor.Collapsed else PlayerAnchor.Expanded
+
+                                    // Flick down: next anchor below
+                                    velocity >= flingPx ->
+                                        if (offset < collapsedPx) PlayerAnchor.Collapsed else PlayerAnchor.Dismissed
+
+                                    // Slow release: position decides
+                                    offset >= collapsedPx ->
+                                        if (offset - collapsedPx >= (dismissedPx - collapsedPx) * ExpandablePlayerSpec.DISMISS_POSITION_THRESHOLD)
+                                            PlayerAnchor.Dismissed else PlayerAnchor.Collapsed
+
+                                    else ->
+                                        if (offset <= collapsedPx * ExpandablePlayerSpec.EXPAND_POSITION_THRESHOLD)
+                                            PlayerAnchor.Expanded else PlayerAnchor.Collapsed
+                                }
+                                settle(target)
+                            }
+                        )
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            enabled = state.settledValue == PlayerAnchor.Collapsed
+                        ) {
+                            settle(PlayerAnchor.Expanded)
+                        },
+                    shape = RoundedCornerShape(cornerRadius),
+                    colors = CardDefaults.cardColors(
+                        containerColor = lerpColor(
+                            MaterialTheme.colorScheme.surfaceContainerHighest,
+                            MaterialTheme.colorScheme.surfaceContainerLow,
+                            progress
+                        )
+                    ),
+                    elevation = CardDefaults.cardElevation(ExpandablePlayerSpec.CARD_ELEVATION)
                 ) {
                     Box(
                         Modifier
-                            .placedWhen(fullActive)
-                            .fillMaxSize()
-                            .graphicsLayer { alpha = fullPlayerAlpha(progress) }
-                    ) {
-                        PlayerScreen(
-                            application = application,
-                            onCollapse = { settle(PlayerAnchor.Collapsed, collapseSpec) },
-                        )
-                    }
-
-                    Box(
-                        Modifier
-                            .placedWhen(miniActive)
                             .fillMaxWidth()
-                            .height(Constants.Ui.MiniPlayer.HEIGHT)
-                            .graphicsLayer { alpha = miniPlayerAlpha(progress) }
+                            .wrapContentHeight(Alignment.Top, unbounded = true)
+                            .height(fullHeight)
                     ) {
-                        MiniPlayer()
+                        Box(
+                            Modifier
+                                .placedWhen(fullActive)
+                                .fillMaxSize()
+                                .graphicsLayer { alpha = fullPlayerAlpha(progress) }
+                        ) {
+                            PlayerScreen(
+                                application = application,
+                                onCollapse = { settle(PlayerAnchor.Collapsed, collapseSpec) },
+                                playerViewModel = playerViewModel
+                            )
+                        }
+
+                        Box(
+                            Modifier
+                                .placedWhen(miniActive)
+                                .fillMaxWidth()
+                                .height(Constants.Ui.MiniPlayer.HEIGHT)
+                                .graphicsLayer { alpha = miniPlayerAlpha(progress) }
+                        ) {
+                            MiniPlayer()
+                        }
                     }
                 }
             }
