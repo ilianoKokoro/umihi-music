@@ -201,5 +201,5 @@
     <string name="github_setting_item_subtitle">Se kildekoden, rapporter problemer, og gi repoet en stjerne hvis du liker det</string>
     <string name="song_unavailable_message">Sangen er utilgjengelig</string>
     <string name="database_desctruction_title">Nedlastinger gjenopprettes</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">Denne oppdateringen endret hvordan data blir lagret, slik at dine lokale nedlastinger blir automatisk gjenopprettet i bakgrunnen. For å gjenopprette en spilleliste, bare last den ned igjen, og den vil finne de nedlastingene du allerede har.</string>
 </resources>
