@@ -193,8 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">Schimbarea dosarului de descărcare poate face ca aplicația să piardă melodiile descărcate în cazul în care fișierele lor sunt mutate, redenumite sau modificate în afara aplicației. Asigurați-vă că păstrați fișierele descărcate în locația lor originală și neschimbate.</string>
     <string name="ok">Ok</string>
-
-
     <string name="lyrics">Versuri</string>
     <string name="no_lyrics_found">Nu s-au găsit versuri</string>
     <string name="discord_setting_item_title">Alătură-te Discord</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Vezi codul sursă, raportează probleme și dă repozitoriului o stea dacă îți place</string>
     <string name="song_unavailable_message">Melodie indisponibilă</string>
+    <string name="database_desctruction_title">Downloads are being restored</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
 </resources>
