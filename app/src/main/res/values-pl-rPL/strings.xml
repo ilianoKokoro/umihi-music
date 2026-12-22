@@ -193,8 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">Zmiana folderu pobierania może spowodować, że aplikacja straci ślad pobranych utworów, jeśli ich pliki są przenoszone, zmieniane lub modyfikowane poza aplikacją. Upewnij się, że pobrane pliki są przechowywane w oryginalnej lokalizacji i nie ulegają zmianie.</string>
     <string name="ok">OK</string>
-
-
     <string name="lyrics">Tekst piosenki</string>
     <string name="no_lyrics_found">Nie znaleziono tekstu piosenki</string>
     <string name="discord_setting_item_title">Dołącz do Discorda</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">Repozytorium GitHub</string>
     <string name="github_setting_item_subtitle">Zobacz kod źródłowy, zgłoś problemy i nadaj gwiazdkę repozytorium, jeżeli ci się podoba</string>
     <string name="song_unavailable_message">Utwór niedostępny</string>
+    <string name="database_desctruction_title">Downloads are being restored</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
 </resources>
