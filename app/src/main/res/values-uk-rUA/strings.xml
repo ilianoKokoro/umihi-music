@@ -201,5 +201,5 @@
     <string name="github_setting_item_subtitle">Перегляньте вихідний код, повідомте про проблеми та зазначте зірку, якщо вам подобається цей код</string>
     <string name="song_unavailable_message">Пісня недоступна</string>
     <string name="database_desctruction_title">Завантаження відновлюються</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_destruction_text">Це оновлення змінило спосіб зберігання даних, тому ваші локальні завантаження автоматично відновлюються у фоновому режимі. Щоб відновити список відтворення, просто завантажте його знову, і вони знайдуть вже наявні завантаження.</string>
 </resources>
