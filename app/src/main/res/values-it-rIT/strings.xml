@@ -193,8 +193,6 @@
     <string name="reset">Reset</string>
     <string name="download_location_warning_description">Cambiare la cartella di download potrebbe causare la perdita di traccia delle canzoni scaricate se i loro file vengono spostati, rinominati o modificati al di fuori dell\'app. Assicurati di mantenere i file scaricati nella loro posizione originale e invariati.</string>
     <string name="ok">OK</string>
-
-
     <string name="lyrics">Testi</string>
     <string name="no_lyrics_found">Nessun testo trovato</string>
     <string name="discord_setting_item_title">Unisciti a Discord</string>
@@ -202,4 +200,6 @@
     <string name="github_setting_item_title">GitHub repository</string>
     <string name="github_setting_item_subtitle">Visualizza il codice sorgente, segnala i problemi e dai una stella al repo se ti piace</string>
     <string name="song_unavailable_message">Brano non disponibile</string>
+    <string name="database_desctruction_title">Downloads are being restored</string>
+    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restory a playlist, simply download it again and it will find the downloads you already have.</string>
 </resources>
