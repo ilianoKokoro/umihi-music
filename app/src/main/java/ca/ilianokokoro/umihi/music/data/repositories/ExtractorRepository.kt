@@ -10,6 +10,7 @@ import ca.ilianokokoro.umihi.music.core.youtube.streams.extractors.NewPipeExtrac
 import ca.ilianokokoro.umihi.music.core.youtube.streams.extractors.UmihiExtractor
 import ca.ilianokokoro.umihi.music.data.database.AppDatabase
 import ca.ilianokokoro.umihi.music.models.Song
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.ConcurrentHashMap
@@ -18,6 +19,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 class ExtractorRepository {
     private val extractionMutexes = ConcurrentHashMap<String, Mutex>()
+
     suspend fun getSongPlayerUrl(
         context: Context,
         song: Song,
@@ -30,6 +32,8 @@ class ExtractorRepository {
 
             val savedSong = try {
                 localSongRepository.getSong(song.youtubeId)
+            } catch (ex: CancellationException) {
+                throw ex
             } catch (ex: Exception) {
                 printe(ex.toString())
                 null
@@ -65,6 +69,8 @@ class ExtractorRepository {
                     attempts = attempts,
                     attemptsDelay = attemptsDelay
                 )
+            } catch (ex: CancellationException) {
+                throw ex
             } catch (ex: Exception) {
                 printe("[StreamExtractor] ${extractor.name} failed for $id: ${ex.message}")
             }
@@ -93,7 +99,6 @@ class ExtractorRepository {
         )
     }
 }
-
 
 private data class ExtractorConfig(
     val extractor: StreamExtractor,

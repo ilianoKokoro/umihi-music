@@ -15,6 +15,7 @@ import com.metrolist.innertubex.extraction.InnerTubeExtractor
 import com.metrolist.innertubex.extraction.YtConfigParserImpl
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlin.time.Duration
 
@@ -57,27 +58,24 @@ class InnertubeXExtractor : StreamExtractor {
     ): String {
         repeat(attempts) { attempt ->
             try {
-                try {
-                    val stream = extractor.extract(
-                        videoId = id,
-                        hints = ContentHints(wantVideo = false),
-                        audioQuality = AudioQuality.HIGH,
-                    )
+                val stream = extractor.extract(
+                    videoId = id,
+                    hints = ContentHints(wantVideo = false),
+                    audioQuality = AudioQuality.HIGH,
+                )
 
-                    if (stream != null) {
-                        val audioUrl = stream.audioUrl
+                if (stream != null) {
+                    val audioUrl = stream.audioUrl
 
-                        if (audioUrl.isNotBlank() && isYoutubeUrlValid(audioUrl)) {
-                            printd("[InnerTubeX] Resolved stream for $id")
-                            return audioUrl
-                        }
+                    if (audioUrl.isNotBlank() && isYoutubeUrlValid(audioUrl)) {
+                        printd("[InnerTubeX] Resolved stream for $id")
+                        return audioUrl
                     }
-
-                    throw Exception("Failed to resolve a valid audio stream")
-                } finally {
-                    innerTube.close()
-                    httpClient.close()
                 }
+
+                throw Exception("Failed to resolve a valid audio stream")
+            } catch (ex: CancellationException) {
+                throw ex
             } catch (ex: Exception) {
                 printe(
                     "[InnerTubeX] Attempt ${attempt + 1}/$attempts failed for $id: ${ex.message}"

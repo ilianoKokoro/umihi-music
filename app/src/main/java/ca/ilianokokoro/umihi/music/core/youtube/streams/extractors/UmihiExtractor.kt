@@ -8,6 +8,7 @@ import ca.ilianokokoro.umihi.music.core.youtube.YoutubeApiClient
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
 import ca.ilianokokoro.umihi.music.core.youtube.streams.StreamExtractor
 import ca.ilianokokoro.umihi.music.extensions.getClientName
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -20,7 +21,7 @@ import java.io.IOException
 import kotlin.time.Duration
 
 class UmihiExtractor : StreamExtractor {
-    override val name = "VisionOS"
+    override val name = "Umihi"
 
     private var visitorData: String? = null
 
@@ -45,6 +46,8 @@ class UmihiExtractor : StreamExtractor {
                     )
 
                     return@withContext extractStreamFromRawResponse(response)
+                } catch (ex: CancellationException) {
+                    throw ex
                 } catch (ex: Exception) {
                     LogHelper.printe("[$clientName] ${ex.message}")
 
