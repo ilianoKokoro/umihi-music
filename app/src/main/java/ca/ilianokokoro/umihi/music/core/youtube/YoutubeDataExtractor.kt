@@ -1153,6 +1153,9 @@ object YoutubeDataExtractor {
             val request = Request.Builder()
                 .url(url)
                 .head()
+                // Googlevideo rejects bare HEAD; probe a full chunk so capped tokenless
+                // URLs (which 403 on later ranges) are rejected before playback.
+                .header("Range", "bytes=0-1048575")
                 .build()
 
             UmihiHttpClient.client
