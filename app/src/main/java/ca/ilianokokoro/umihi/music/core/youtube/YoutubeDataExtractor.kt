@@ -23,6 +23,7 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.Request
+
 var visitorData: String? = null
 
 object YoutubeDataExtractor {
@@ -1153,8 +1154,7 @@ object YoutubeDataExtractor {
             val request = Request.Builder()
                 .url(url)
                 .head()
-                // Googlevideo rejects bare HEAD; probe a full chunk so capped tokenless
-                // URLs (which 403 on later ranges) are rejected before playback.
+                // TODO : Kind of a hack probably change this idk if it will cause issues
                 .header("Range", "bytes=0-1048575")
                 .build()
 

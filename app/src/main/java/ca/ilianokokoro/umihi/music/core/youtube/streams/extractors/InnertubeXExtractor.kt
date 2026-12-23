@@ -27,6 +27,24 @@ import kotlin.time.Duration
 class InnertubeXExtractor : StreamExtractor {
     override val name = "InnertubeX"
 
+    private val defaultHints = ContentHints(
+        wantVideo = false,
+    )
+
+    // TODO Check if this is the most optimized
+    private val ageRestrictedHints = listOf(
+        ContentHints(
+            wantVideo = false,
+            isAgeRestricted = true,
+            playbackClientOverrideId = "TVHTML5_SAMSUNG",
+        ),
+        ContentHints(
+            wantVideo = false,
+            isAgeRestricted = true,
+            playbackClientOverrideId = "WEB_REMIX",
+        ),
+    )
+
     private val httpClient = HttpClient(OkHttp) {
         engine {
             preconfigured = UmihiHttpClient.client
@@ -58,6 +76,78 @@ class InnertubeXExtractor : StreamExtractor {
         cipherService = cipher,
         innerTube = innerTube,
     )
+
+    override suspend fun getStreamFromId(
+        id: String,
+        attempts: Int,
+        attemptsDelay: Duration,
+        settings: UmihiSettings?,
+    ): String {
+        syncAuthSession(settings)
+        repeat(attempts) { attempt ->
+            try {
+                val audioUrl = resolveStream(id)
+
+                if (audioUrl != null) {
+                    printd("[InnerTubeX] Resolved stream for $id")
+                    return audioUrl
+                }
+
+                throw Exception("Failed to resolve a valid audio stream")
+            } catch (ex: CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                printe(
+                    "[InnerTubeX] Attempt ${attempt + 1}/$attempts failed for $id: ${ex.message}"
+                )
+
+                if (attempt < attempts - 1) {
+                    delay(attemptsDelay)
+                }
+            }
+        }
+
+        throw Exception("[InnerTubeX] Failed to extract stream for $id after $attempts attempts")
+    }
+
+    private suspend fun resolveStream(id: String): String? {
+        try {
+            resolveStreamWithHint(id, defaultHints)?.let {
+                return it
+            }
+        } catch (ex: StreamResolveException) {
+            if (ex.reason != StreamResolveException.Reason.AGE_RESTRICTED) {
+                throw ex
+            }
+        }
+
+        var lastFailure: Throwable? = null
+        for (hints in ageRestrictedHints) {
+            try {
+                resolveStreamWithHint(id, hints)?.let {
+                    return it
+                }
+            } catch (ex: CancellationException) {
+                throw ex
+            } catch (ex: Exception) {
+                lastFailure = ex
+            }
+        }
+        lastFailure?.let { throw it }
+        return null
+    }
+
+    private suspend fun resolveStreamWithHint(
+        id: String,
+        hints: ContentHints = defaultHints,
+    ): String? {
+        val stream = extractor.extract(
+            videoId = id,
+            hints = hints,
+            audioQuality = AudioQuality.HIGH,
+        ) ?: return null
+        return stream.audioUrl.takeIf { it.isNotBlank() && isYoutubeUrlValid(it) }
+    }
 
     private fun syncAuthSession(settings: UmihiSettings?) {
         val generationBefore = innerTube.sessionSnapshot().generation
@@ -92,85 +182,5 @@ class InnertubeXExtractor : StreamExtractor {
         }
     }
 
-    private val defaultHints = ContentHints(wantVideo = false)
 
-    private val ageRestrictedHints = listOf(
-        // TVHTML5 Samsung still serves tokenless direct audio, including sustained ranges.
-        ContentHints(
-            wantVideo = false,
-            isAgeRestricted = true,
-            playbackClientOverrideId = "TVHTML5_SAMSUNG",
-        ),
-        ContentHints(
-            wantVideo = false,
-            isAgeRestricted = true,
-            playbackClientOverrideId = "WEB_REMIX",
-        ),
-    )
-
-    private suspend fun resolveStream(
-        id: String,
-        hints: ContentHints,
-    ): String? {
-        val stream = extractor.extract(
-            videoId = id,
-            hints = hints,
-            audioQuality = AudioQuality.HIGH,
-        ) ?: return null
-        return stream.audioUrl.takeIf { it.isNotBlank() && isYoutubeUrlValid(it) }
-    }
-
-    private suspend fun resolveWithAgeFallback(id: String): String? {
-        try {
-            resolveStream(id, defaultHints)?.let { return it }
-        } catch (ex: StreamResolveException) {
-            if (ex.reason != StreamResolveException.Reason.AGE_RESTRICTED) throw ex
-        }
-
-        var lastFailure: Throwable? = null
-        for (hints in ageRestrictedHints) {
-            try {
-                resolveStream(id, hints)?.let { return it }
-            } catch (ex: CancellationException) {
-                throw ex
-            } catch (ex: Exception) {
-                lastFailure = ex
-            }
-        }
-        lastFailure?.let { throw it }
-        return null
-    }
-
-    override suspend fun getStreamFromId(
-        id: String,
-        attempts: Int,
-        attemptsDelay: Duration,
-        settings: UmihiSettings?,
-    ): String {
-        syncAuthSession(settings)
-        repeat(attempts) { attempt ->
-            try {
-                val audioUrl = resolveWithAgeFallback(id)
-
-                if (audioUrl != null) {
-                    printd("[InnerTubeX] Resolved stream for $id")
-                    return audioUrl
-                }
-
-                throw Exception("Failed to resolve a valid audio stream")
-            } catch (ex: CancellationException) {
-                throw ex
-            } catch (ex: Exception) {
-                printe(
-                    "[InnerTubeX] Attempt ${attempt + 1}/$attempts failed for $id: ${ex.message}"
-                )
-
-                if (attempt < attempts - 1) {
-                    delay(attemptsDelay)
-                }
-            }
-        }
-
-        throw Exception("[InnerTubeX] Failed to extract stream for $id after $attempts attempts")
-    }
 }
