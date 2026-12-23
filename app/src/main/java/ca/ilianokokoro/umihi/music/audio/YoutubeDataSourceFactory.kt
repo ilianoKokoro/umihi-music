@@ -8,7 +8,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.ResolvingDataSource
 import ca.ilianokokoro.umihi.music.core.Constants
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
+import ca.ilianokokoro.umihi.music.data.repositories.ExtractorRepository
 import ca.ilianokokoro.umihi.music.models.Song
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -18,6 +18,7 @@ class YoutubeDataSourceFactory(
     private val application: Application,
     private val cacheDataSourceFactory: DataSource.Factory
 ) : DataSource.Factory {
+    private val extractorRepository = ExtractorRepository()
 
     @OptIn(UnstableApi::class)
     override fun createDataSource(): DataSource {
@@ -34,7 +35,7 @@ class YoutubeDataSourceFactory(
         }
 
         val streamUri = runBlocking(Dispatchers.IO) {
-            YoutubeDataExtractor.getSongPlayerUrl(
+            extractorRepository.getSongPlayerUrl(
                 context = application,
                 song = Song.createFromYoutubeUrl(uri.toString()),
                 allowLocal = true

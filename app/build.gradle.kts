@@ -254,10 +254,17 @@ dependencies {
     // New Pipe Extractor
     implementation(libs.newpipeextractor)
 
+    // InnertubeX
+    implementation(libs.innertubex)
+
     // Document File API
     implementation(libs.androidx.documentfile)
 
     // Dynamic theme and palette
     implementation(libs.material.kolor.material3)
     implementation(libs.material.kolor.palette)
+    
+    // Ktor
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.okhttp)
 }

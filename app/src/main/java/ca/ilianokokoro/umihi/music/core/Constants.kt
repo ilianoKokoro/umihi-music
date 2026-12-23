@@ -247,9 +247,6 @@ object Constants {
         const val URL_REGEX =
             """https?://(www\.)?(youtube\.com|youtu\.be|music\.youtube\.com)/\S+"""
         const val RETRY_COUNT = 3
-        const val RETRY_DELAY = 1000
-        const val SOFT_TRIES_PER_CLIENT = 2
-        const val HARD_TRIES_PER_CLIENT = 5
         const val ORIGIN = "https://music.youtube.com"
         const val YOUTUBE_URL_PREFIX = "$ORIGIN/watch?v="
         const val API_KEY = "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX30"
@@ -299,25 +296,6 @@ object Constants {
                     JsonPrimitive("com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip")
                 )
             }
-
-            val VISION_OS = buildJsonObject {
-                put("clientName", JsonPrimitive("VISIONOS"))
-                put("clientVersion", JsonPrimitive("0.1"))
-                put("xClientName", JsonPrimitive("101"))
-                put(
-                    "userAgent",
-                    JsonPrimitive("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15")
-                )
-                put("osName", JsonPrimitive("visionOS"))
-                put("osVersion", JsonPrimitive("1.3.21O771"))
-                put("deviceMake", JsonPrimitive("Apple"))
-                put("deviceModel", JsonPrimitive("RealityDevice14,1"))
-                put("platform", JsonPrimitive("DESKTOP"))
-            }
-
-            val FALLBACK_ORDER = listOf(
-                VISION_OS
-            )
 
             val TRACKING_FALLBACK_ORDER = listOf(
                 WEB_REMIX,
