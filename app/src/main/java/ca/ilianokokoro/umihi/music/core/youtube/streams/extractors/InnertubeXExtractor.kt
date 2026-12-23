@@ -5,6 +5,7 @@ import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printd
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor.isYoutubeUrlValid
 import ca.ilianokokoro.umihi.music.core.youtube.streams.StreamExtractor
+import ca.ilianokokoro.umihi.music.models.UmihiSettings
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.cipher.PlayerConfigRepository
 import com.metrolist.innertubex.cipher.RemotePlayerConfigStore
@@ -51,11 +52,46 @@ class InnertubeXExtractor : StreamExtractor {
         innerTube = innerTube,
     )
 
+    private fun syncAuthSession(settings: UmihiSettings?) {
+        val generationBefore = innerTube.sessionSnapshot().generation
+        val cookies = settings?.cookies
+        val rawCookie = if (cookies != null && cookies.isNotEmpty()) {
+            cookies.toRawCookie()
+        } else {
+            null
+        }
+        val dataSyncId = if (rawCookie != null) {
+            settings?.dataSyncId?.takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
+
+        innerTube.replaceSession(
+            cookie = rawCookie,
+            visitorData = innerTube.sessionSnapshot().visitorData,
+            dataSyncId = dataSyncId,
+            authUser = "0", // TODO maybe use the actual user ?
+            useLoginForBrowse = false,
+            delegatedSessionId = innerTube.sessionSnapshot().delegatedSessionId,
+        )
+
+        if (innerTube.sessionSnapshot().generation != generationBefore) {
+            printd(
+                "[InnerTubeX] Auth session updated: " +
+                        "hasCookies=${rawCookie != null}, " +
+                        "hasSapCookieAuth=${innerTube.hasSapCookieAuth()}, " +
+                        "hasDataSyncId=${dataSyncId != null}"
+            )
+        }
+    }
+
     override suspend fun getStreamFromId(
         id: String,
         attempts: Int,
-        attemptsDelay: Duration
+        attemptsDelay: Duration,
+        settings: UmihiSettings?,
     ): String {
+        syncAuthSession(settings)
         repeat(attempts) { attempt ->
             try {
                 val stream = extractor.extract(

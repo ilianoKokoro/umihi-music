@@ -4,6 +4,7 @@ import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor.isYoutubeUrlValid
 import ca.ilianokokoro.umihi.music.core.youtube.streams.StreamExtractor
 import ca.ilianokokoro.umihi.music.models.Song
+import ca.ilianokokoro.umihi.music.models.UmihiSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -18,7 +19,8 @@ class NewPipeExtractor : StreamExtractor {
     override suspend fun getStreamFromId(
         id: String,
         attempts: Int,
-        attemptsDelay: Duration
+        attemptsDelay: Duration,
+        settings: UmihiSettings?,
     ): String = withContext(Dispatchers.IO) {
         repeat(attempts) { attempt ->
             try {

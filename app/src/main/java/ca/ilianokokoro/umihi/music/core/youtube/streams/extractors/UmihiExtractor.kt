@@ -7,6 +7,7 @@ import ca.ilianokokoro.umihi.music.core.helpers.UmihiHelper.safeObject
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeApiClient
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
 import ca.ilianokokoro.umihi.music.core.youtube.streams.StreamExtractor
+import ca.ilianokokoro.umihi.music.models.UmihiSettings
 import ca.ilianokokoro.umihi.music.extensions.getClientName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -30,7 +31,8 @@ class UmihiExtractor : StreamExtractor {
     override suspend fun getStreamFromId(
         id: String,
         attempts: Int,
-        attemptsDelay: Duration
+        attemptsDelay: Duration,
+        settings: UmihiSettings?,
     ): String = withContext(Dispatchers.IO) {
         for (client in fallBackOrder) {
             val clientName = client.getClientName()

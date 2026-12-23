@@ -10,6 +10,7 @@ import ca.ilianokokoro.umihi.music.core.youtube.streams.extractors.NewPipeExtrac
 import ca.ilianokokoro.umihi.music.core.youtube.streams.extractors.UmihiExtractor
 import ca.ilianokokoro.umihi.music.data.database.AppDatabase
 import ca.ilianokokoro.umihi.music.models.Song
+import ca.ilianokokoro.umihi.music.models.UmihiSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -51,7 +52,8 @@ class ExtractorRepository {
                 }
             }
 
-            val newUri = getRemotePlayableUrl(song.youtubeId)
+            val settings = DatastoreRepository(context).getSettings()
+            val newUri = getRemotePlayableUrl(song.youtubeId, settings)
             localSongRepository.setStreamUrl(songId = song.youtubeId, streamUrl = newUri)
 
             printd("[${song.youtubeId}] Got url from YouTube and saved song")
@@ -59,7 +61,10 @@ class ExtractorRepository {
         }
     }
 
-    suspend fun getRemotePlayableUrl(id: String): String {
+    suspend fun getRemotePlayableUrl(
+        id: String,
+        settings: UmihiSettings? = null,
+    ): String {
         for ((extractor, attempts, attemptsDelay) in ORDER) {
             try {
                 printd("[StreamExtractor] Trying ${extractor.name} for $id")
@@ -67,7 +72,8 @@ class ExtractorRepository {
                 return extractor.getStreamFromId(
                     id = id,
                     attempts = attempts,
-                    attemptsDelay = attemptsDelay
+                    attemptsDelay = attemptsDelay,
+                    settings = settings,
                 )
             } catch (ex: CancellationException) {
                 throw ex
