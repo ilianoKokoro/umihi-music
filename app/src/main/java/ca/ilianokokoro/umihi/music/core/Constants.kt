@@ -286,6 +286,21 @@ object Constants {
                 put("platform", JsonPrimitive("DESKTOP"))
             }
 
+            val VISION_OS = buildJsonObject {
+                put("clientName", JsonPrimitive("VISIONOS"))
+                put("clientVersion", JsonPrimitive("0.1"))
+                put("xClientName", JsonPrimitive("101"))
+                put(
+                    "userAgent",
+                    JsonPrimitive("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15")
+                )
+                put("osName", JsonPrimitive("visionOS"))
+                put("osVersion", JsonPrimitive("1.3.21O771"))
+                put("deviceMake", JsonPrimitive("Apple"))
+                put("deviceModel", JsonPrimitive("RealityDevice14,1"))
+                put("platform", JsonPrimitive("DESKTOP"))
+            }
+
             val ANDROID = buildJsonObject {
                 put("clientName", JsonPrimitive("ANDROID"))
                 put("clientVersion", JsonPrimitive("20.10.38"))

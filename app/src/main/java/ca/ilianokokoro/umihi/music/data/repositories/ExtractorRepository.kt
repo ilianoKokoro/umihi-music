@@ -1,60 +1,59 @@
 package ca.ilianokokoro.umihi.music.data.repositories
 
 import android.content.Context
-import android.widget.Toast
-import ca.ilianokokoro.umihi.music.R
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printd
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor.isYoutubeUrlValid
 import ca.ilianokokoro.umihi.music.core.youtube.streams.StreamExtractor
 import ca.ilianokokoro.umihi.music.core.youtube.streams.extractors.InnertubeXExtractor
 import ca.ilianokokoro.umihi.music.core.youtube.streams.extractors.NewPipeExtractor
+import ca.ilianokokoro.umihi.music.core.youtube.streams.extractors.UmihiExtractor
 import ca.ilianokokoro.umihi.music.data.database.AppDatabase
 import ca.ilianokokoro.umihi.music.models.Song
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 class ExtractorRepository {
+    private val extractionMutexes = ConcurrentHashMap<String, Mutex>()
     suspend fun getSongPlayerUrl(
         context: Context,
         song: Song,
         allowLocal: Boolean = false
     ): String {
-        val localSongRepository = AppDatabase.getInstance(context).songRepository()
-        var savedSong: Song? = null
-        try {
-            savedSong = localSongRepository.getSong(song.youtubeId)
-        } catch (ex: Exception) {
-            Toast.makeText(
-                context,
-                context.getString(R.string.failed_get_local_song),
-                Toast.LENGTH_LONG
-            )
-                .show()
-            printe(ex.toString())
-        }
+        val mutex = extractionMutexes.getOrPut(song.youtubeId) { Mutex() }
 
-        if (savedSong != null) {
-            if (allowLocal && savedSong.audioFilePath != null) {
-                printd("[${song.youtubeId}] Was downloaded")
-                return savedSong.audioFilePath
+        return mutex.withLock {
+            val localSongRepository = AppDatabase.getInstance(context).songRepository()
+
+            val savedSong = try {
+                localSongRepository.getSong(song.youtubeId)
+            } catch (ex: Exception) {
+                printe(ex.toString())
+                null
             }
 
-            if (savedSong.streamUrl != null) {
-                if (isYoutubeUrlValid(savedSong.streamUrl)) {
-                    printd("[${song.youtubeId}] Got url from saved")
-                    return savedSong.streamUrl
+            if (savedSong != null) {
+                if (allowLocal && savedSong.audioFilePath != null) {
+                    printd("[${song.youtubeId}] Was downloaded")
+                    return@withLock savedSong.audioFilePath
                 }
-                printd("[${song.youtubeId}] Saved url was invalid")
+
+                if (savedSong.streamUrl != null && isYoutubeUrlValid(savedSong.streamUrl)) {
+                    printd("[${song.youtubeId}] Got url from saved")
+                    return@withLock savedSong.streamUrl
+                }
             }
+
+            val newUri = getRemotePlayableUrl(song.youtubeId)
+            localSongRepository.setStreamUrl(songId = song.youtubeId, streamUrl = newUri)
+
+            printd("[${song.youtubeId}] Got url from YouTube and saved song")
+            newUri
         }
-
-        val newUri = getRemotePlayableUrl(song.youtubeId)
-        localSongRepository.setStreamUrl(songId = song.youtubeId, streamUrl = newUri)
-        printd("[${song.youtubeId}] Got url from YouTube and saved song")
-        return newUri
     }
-
 
     suspend fun getRemotePlayableUrl(id: String): String {
         for ((extractor, attempts, attemptsDelay) in ORDER) {
@@ -77,6 +76,11 @@ class ExtractorRepository {
     companion object {
         private val ORDER = listOf(
             ExtractorConfig(
+                extractor = UmihiExtractor(),
+                attempts = 3,
+                attemptsDelay = 500.milliseconds
+            ),
+            ExtractorConfig(
                 extractor = InnertubeXExtractor(),
                 attempts = 2,
                 attemptsDelay = 500.milliseconds
@@ -89,6 +93,7 @@ class ExtractorRepository {
         )
     }
 }
+
 
 private data class ExtractorConfig(
     val extractor: StreamExtractor,
