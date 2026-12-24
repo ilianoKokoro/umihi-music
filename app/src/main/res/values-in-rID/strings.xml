@@ -200,6 +200,6 @@
     <string name="github_setting_item_title">Repository GitHub</string>
     <string name="github_setting_item_subtitle">Lihat kode sumber, laporkan masalah, dan berikan bintang kepada repository jika anda menikmati Umihi Music</string>
     <string name="song_unavailable_message">Lagu tidak tersedia</string>
-    <string name="database_desctruction_title">Downloads are being restored</string>
-    <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="database_desctruction_title">Unduhan sedang dipulihkan</string>
+    <string name="database_destruction_text">Pembaharuan ini mengubah cara data tersimpan, unduhan lokal anda sedang dipulihkan secar otomatis di latsr belakang. Untuk memulih playlist, unduh playlist tersebut lagi dan unduhan anda yang sudah ada akan otomatis terdeteksi.</string>
 </resources>
