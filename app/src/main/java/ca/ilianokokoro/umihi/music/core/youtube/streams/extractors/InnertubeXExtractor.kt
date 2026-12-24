@@ -13,7 +13,6 @@ import com.metrolist.innertubex.cipher.YouTubeCipherService
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.InnerTubeExtractor
-import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.extraction.YtConfigParserImpl
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -31,17 +30,47 @@ class InnertubeXExtractor : StreamExtractor {
         wantVideo = false,
     )
 
-    // TODO Check if this is the most optimized
+    // Keep up to date with
+    // https://github.com/MetrolistGroup/innertubex/blob/main/src/commonMain/kotlin/com/metrolist/innertubex/extraction/strategy/PlaybackClientCatalog.kt
     private val ageRestrictedHints = listOf(
         ContentHints(
             wantVideo = false,
             isAgeRestricted = true,
-            playbackClientOverrideId = "TVHTML5_SAMSUNG",
         ),
         ContentHints(
             wantVideo = false,
             isAgeRestricted = true,
-            playbackClientOverrideId = "WEB_REMIX",
+            playbackClientOverrideId = "TVHTML5_DOWNGRADED",
+        ),
+        ContentHints(
+            wantVideo = false,
+            isAgeRestricted = true,
+            playbackClientOverrideId = "ANDROID_VR_NO_AUTH",
+        ),
+        ContentHints(
+            wantVideo = false,
+            isAgeRestricted = true,
+            playbackClientOverrideId = "ANDROID_VR_1_61_48",
+        ),
+        ContentHints(
+            wantVideo = false,
+            isAgeRestricted = true,
+            playbackClientOverrideId = "MWEB",
+        ),
+        ContentHints(
+            wantVideo = false,
+            isAgeRestricted = true,
+            playbackClientOverrideId = "MWEB_SABR",
+        ),
+        ContentHints(
+            wantVideo = false,
+            isAgeRestricted = true,
+            playbackClientOverrideId = "WEB_SABR",
+        ),
+        ContentHints(
+            wantVideo = false,
+            isAgeRestricted = true,
+            playbackClientOverrideId = "TVHTML5_SAMSUNG",
         ),
     )
 
@@ -112,28 +141,37 @@ class InnertubeXExtractor : StreamExtractor {
 
     private suspend fun resolveStream(id: String): String? {
         try {
-            resolveStreamWithHint(id, defaultHints)?.let {
-                return it
+            val defaultStream = resolveStreamWithHint(id, defaultHints)
+            if (defaultStream != null) {
+                return defaultStream
             }
-        } catch (ex: StreamResolveException) {
-            if (ex.reason != StreamResolveException.Reason.AGE_RESTRICTED) {
-                throw ex
-            }
+        } catch (ex: CancellationException) {
+            throw ex
+        } catch (ex: Exception) {
+            printd("[InnerTubeX] Default extraction failed for $id: ${ex.message}. Trying age-restricted fallbacks...")
         }
 
         var lastFailure: Throwable? = null
         for (hints in ageRestrictedHints) {
             try {
-                resolveStreamWithHint(id, hints)?.let {
-                    return it
+                val fallbackStream = resolveStreamWithHint(id, hints)
+                if (fallbackStream != null) {
+                    return fallbackStream
                 }
             } catch (ex: CancellationException) {
                 throw ex
             } catch (ex: Exception) {
                 lastFailure = ex
+                printd(
+                    "[InnerTubeX] Fallback hint (${hints.playbackClientOverrideId ?: "AUTO"}) failed for $id: ${ex.message}"
+                )
             }
         }
-        lastFailure?.let { throw it }
+
+        if (lastFailure != null) {
+            throw lastFailure
+        }
+
         return null
     }
 
@@ -150,7 +188,7 @@ class InnertubeXExtractor : StreamExtractor {
     }
 
     private fun syncAuthSession(settings: UmihiSettings?) {
-        val generationBefore = innerTube.sessionSnapshot().generation
+        val currentSnapshot = innerTube.sessionSnapshot()
         val cookies = settings?.cookies
         val rawCookie = if (cookies != null && cookies.isNotEmpty()) {
             cookies.toRawCookie()
@@ -163,16 +201,16 @@ class InnertubeXExtractor : StreamExtractor {
             null
         }
 
-        innerTube.replaceSession(
-            cookie = rawCookie,
-            visitorData = innerTube.sessionSnapshot().visitorData,
-            dataSyncId = dataSyncId,
-            authUser = "0", // TODO maybe use the actual user ?
-            useLoginForBrowse = false,
-            delegatedSessionId = innerTube.sessionSnapshot().delegatedSessionId,
-        )
+        if (currentSnapshot.cookie != rawCookie || currentSnapshot.dataSyncId != dataSyncId) {
+            innerTube.replaceSession(
+                cookie = rawCookie,
+                visitorData = currentSnapshot.visitorData,
+                dataSyncId = dataSyncId,
+                authUser = "0", // TODO maybe use the actual user ?
+                useLoginForBrowse = false,
+                delegatedSessionId = currentSnapshot.delegatedSessionId,
+            )
 
-        if (innerTube.sessionSnapshot().generation != generationBefore) {
             printd(
                 "[InnerTubeX] Auth session updated: " +
                         "hasCookies=${rawCookie != null}, " +
