@@ -40,9 +40,11 @@ import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeStatsTracker
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.data.repositories.PlaylistRepository
+import ca.ilianokokoro.umihi.music.data.repositories.RecentSongsRepository
 import ca.ilianokokoro.umihi.music.data.repositories.SongRepository
 import ca.ilianokokoro.umihi.music.extensions.cappedTo
 import ca.ilianokokoro.umihi.music.extensions.isAvailable
+import ca.ilianokokoro.umihi.music.extensions.toSong
 import ca.ilianokokoro.umihi.music.models.PlaybackAudioInfo
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -62,6 +64,7 @@ class PlaybackService : MediaLibraryService() {
     private var currentAudioSessionId = C.AUDIO_SESSION_ID_UNSET
     private lateinit var songRepository: SongRepository
     private lateinit var playlistRepository: PlaylistRepository
+    private lateinit var recentSongsRepository: RecentSongsRepository
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var loudnessEnhancer: LoudnessEnhancer? = null
     private var currentVolumePercent: Int = Constants.Player.Volume.DEFAULT_PERCENT
@@ -75,6 +78,7 @@ class PlaybackService : MediaLibraryService() {
         datastoreRepository = DatastoreRepository(applicationContext)
         playlistRepository = PlaylistRepository(application)
         songRepository = SongRepository(application)
+        recentSongsRepository = RecentSongsRepository(applicationContext)
 
         val httpDataSourceFactory = DefaultHttpDataSource.Factory()
             .setUserAgent(Util.getUserAgent(this, packageName))
@@ -175,6 +179,10 @@ class PlaybackService : MediaLibraryService() {
                 PlayerManager.updatePlaybackInfo(PlaybackAudioInfo())
                 updateCurrentMediaItemThumbnail(mediaItem)
                 val songId = mediaItem?.mediaId ?: return
+                val playedSong = mediaItem.toSong()
+                serviceScope.launch {
+                    recentSongsRepository.add(playedSong)
+                }
                 serviceScope.launch {
                     val settings = datastoreRepository.getSettings()
                     YoutubeStatsTracker.onPlaybackStarted(songId, settings)

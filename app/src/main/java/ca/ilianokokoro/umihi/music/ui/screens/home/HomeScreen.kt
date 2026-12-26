@@ -62,6 +62,7 @@ import ca.ilianokokoro.umihi.music.ui.icons.format_list_bulleted
 import ca.ilianokokoro.umihi.music.ui.icons.grid_view
 import ca.ilianokokoro.umihi.music.ui.icons.settings
 import ca.ilianokokoro.umihi.music.ui.navigation.viewmodels.SharedViewModel
+import ca.ilianokokoro.umihi.music.ui.screens.home.components.RecentSongsSection
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -212,9 +213,19 @@ fun HomeScreen(
                             onRefresh = homeViewModel::refreshPlaylists
                         ) {
                             val topbar: @Composable () -> Unit = {
-                                if (!loggedIn.isLoggedIn) {
-                                    LoginBanner(
-                                        onLoginPressed = onLoginPressed
+                                Column {
+                                    if (!loggedIn.isLoggedIn) {
+                                        LoginBanner(
+                                            onLoginPressed = onLoginPressed
+                                        )
+                                    }
+                                    RecentSongsSection(
+                                        songs = uiState.recentSongs,
+                                        pendingDownloadIds = uiState.pendingDownloadIds,
+                                        currentSongId = currentSongId,
+                                        onPlay = homeViewModel::playRecentSong,
+                                        onDownload = homeViewModel::downloadRecentSong,
+                                        modifier = Modifier.padding(vertical = 8.dp)
                                     )
                                 }
                             }
