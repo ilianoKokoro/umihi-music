@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Sang utilgængelig</string>
     <string name="database_desctruction_title">Downloads gendannes</string>
     <string name="database_destruction_text">Denne opdatering ændret, hvordan nogle data gemmes, så dine lokale downloads bliver automatisk gendannet i baggrunden. For at gendanne en afspilningsliste, skal du blot downloade det igen, og det vil finde de downloads, du allerede har.</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>
