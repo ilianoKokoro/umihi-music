@@ -161,6 +161,7 @@ fun AddToPlaylistBottomSheet(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 8.dp, vertical = 16.dp)
+                                    .weight(1f, fill = false)
                                     .heightIn(max = 420.dp),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
@@ -197,11 +198,10 @@ fun AddToPlaylistBottomSheet(
                     if (uiState.screenState is AddToPlaylistScreenState.Success) {
                         MaterialUButton(
                             onClick = { createPlaylistOpen = true },
-                            text = stringResource(R.string.create_playlist),
                             icon = add,
                             iconContentDescription = stringResource(R.string.create_playlist),
                             size = MaterialUButtonSize.Small,
-                            variant = MaterialUButtonVariant.Text,
+                            variant = MaterialUButtonVariant.Outlined,
                             enabled = controlsEnabled,
                         )
                     }
