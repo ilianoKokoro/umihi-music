@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Música indisponível</string>
     <string name="database_desctruction_title">Os downloads estão sendo restaurados</string>
     <string name="database_destruction_text">Esta atualização mudou a forma como alguns dados são armazenados, de modo que seus downloads locais estão sendo automaticamente restaurados em segundo plano. Para restaurar uma playlist, simplesmente faça o download novamente e ele encontrará os downloads que você já possui.</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>
