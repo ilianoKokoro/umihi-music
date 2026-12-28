@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Låten är inte tillgänglig</string>
     <string name="database_desctruction_title">Nedladdningar återställs</string>
     <string name="database_destruction_text">Denna uppdatering ändrade hur vissa data lagras, så dina lokala nedladdningar återställs automatiskt i bakgrunden. För att återställa en spellista, helt enkelt ladda ner den igen, och det kommer att hitta de nedladdningar du redan har.</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>
