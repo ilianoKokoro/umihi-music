@@ -2,8 +2,11 @@ package ca.ilianokokoro.umihi.music.core.managers
 
 import android.content.ComponentName
 import android.content.Context
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.widget.Toast
 import androidx.annotation.OptIn
+import androidx.core.content.getSystemService
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -18,10 +21,12 @@ import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper
 import ca.ilianokokoro.umihi.music.data.datasources.SongDataSource
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
+import ca.ilianokokoro.umihi.music.extensions.getAudioDevice
 import ca.ilianokokoro.umihi.music.extensions.toSong
 import ca.ilianokokoro.umihi.music.models.PlaybackAudioInfo
 import ca.ilianokokoro.umihi.music.models.Playlist
 import ca.ilianokokoro.umihi.music.models.Song
+import ca.ilianokokoro.umihi.music.models.audio.AudioOutput
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.CoroutineScope
@@ -108,6 +113,7 @@ object PlayerManager {
 
     private var mixContinuationToken: String? = null
     private var appContext: Context? = null
+    private var preferredOutputDevice: AudioDeviceInfo? = null
 
     @Volatile
     private var datastoreRepository: DatastoreRepository? = null
@@ -673,6 +679,19 @@ object PlayerManager {
         _playbackSpeed.value = speed
     }
 
+    fun setOutputDevice(outputDevice: AudioOutput, context: Context) {
+        val audioManager = context.getSystemService<AudioManager>()
+        val device = audioManager?.getAudioDevice(outputDevice) ?: return
+
+        playbackService?.setAudioOutputDevice(device)
+        preferredOutputDevice = device
+    }
+
+    fun getPreferredOutputDevice(): AudioDeviceInfo? {
+        return preferredOutputDevice
+    }
+
+
     fun cancelSleepTimer() {
         sleepTimerJob?.cancel()
         sleepTimerJob = null
@@ -724,6 +743,7 @@ object PlayerManager {
             controller.play()
         }
     }
+
 
     @Synchronized
     private fun clearDeadController() {

@@ -18,6 +18,7 @@ data class PlayerState(
     val isSleepTimerModalShown: Boolean = false,
     val sleepTimerRemainingSeconds: Long? = null,
     val isSpeedSelectorShown: Boolean = false,
+    val isOutputDeviceSelectorShown: Boolean = false,
     val playbackSpeed: Float = 1.0f,
     val isLoggedIn: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,

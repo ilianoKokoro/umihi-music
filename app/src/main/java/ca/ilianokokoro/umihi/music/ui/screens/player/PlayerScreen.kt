@@ -56,6 +56,7 @@ import ca.ilianokokoro.umihi.music.core.helpers.ComposeHelper
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.models.Song
 import ca.ilianokokoro.umihi.music.ui.components.SquareImage
+import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.AudioOutputBottomSheet
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.QueueBottomSheet
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.SleepTimerBottomSheet
 import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.SpeedSelectorBottomSheet
@@ -64,6 +65,7 @@ import ca.ilianokokoro.umihi.music.ui.components.bottomsheet.addtoplaylist.AddTo
 import ca.ilianokokoro.umihi.music.ui.components.song.ExplicitBadge
 import ca.ilianokokoro.umihi.music.ui.icons.favorite
 import ca.ilianokokoro.umihi.music.ui.icons.favorite_border
+import ca.ilianokokoro.umihi.music.ui.icons.headphones
 import ca.ilianokokoro.umihi.music.ui.icons.keyboard_arrow_down
 import ca.ilianokokoro.umihi.music.ui.icons.playlist_add
 import ca.ilianokokoro.umihi.music.ui.icons.share
@@ -101,86 +103,26 @@ fun PlayerScreen(
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurface,
     ) { paddingValues ->
-            Box(
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-            ) {
-                if (orientation == Configuration.ORIENTATION_PORTRAIT) {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.SpaceBetween,
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                TopPlayer(
-                                    currentSong = currentSong,
-                                    isLyricsShown = uiState.lyricsShown,
-                                    lyricsState = uiState.lyrics,
-                                    positionMs = { playbackProgress.position.toLong() },
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .weight(1f, fill = false)
-                                )
-
-                                Spacer(modifier = Modifier.height(8.dp))
-
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .verticalScroll(rememberScrollState())
-                                        .padding(horizontal = 8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    SongInfo(
-                                        song = currentSong,
-                                        isLoggedIn = uiState.isLoggedIn,
-                                        isLiked = uiState.isLiked,
-                                        isLiking = uiState.isLiking,
-                                        onToggleLike = playerViewModel::toggleLike,
-                                        onShare = {
-                                            currentSong?.let {
-                                                playerViewModel.shareSong(context, it)
-                                            }
-                                        },
-                                        onAddToPlaylist = {
-                                            currentSong?.let { addToPlaylistSong = it }
-                                        }
-                                    )
-
-                                    PlayerControlsSection(
-                                        uiState = uiState,
-                                        playerViewModel = playerViewModel
-                                    )
-                                }
-                            }
-                        }
-
-                        PlayerActionButtonsSection(
-                            uiState = uiState,
-                            playerViewModel = playerViewModel,
-                            modifier = Modifier.padding(8.dp)
-                        )
-                    }
-                } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceEvenly
+        Box(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            if (orientation == Configuration.ORIENTATION_PORTRAIT) {
+                Column(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalArrangement = Arrangement.SpaceBetween,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .weight(1f),
+                        contentAlignment = Alignment.Center
                     ) {
                         Column(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .weight(1f)
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             TopPlayer(
                                 currentSong = currentSong,
@@ -188,62 +130,126 @@ fun PlayerScreen(
                                 lyricsState = uiState.lyrics,
                                 positionMs = { playbackProgress.position.toLong() },
                                 modifier = Modifier
-                                    .fillMaxHeight()
-                                    .weight(1f)
+                                    .fillMaxWidth()
+                                    .weight(1f, fill = false)
                             )
-                        }
 
-                        Box(
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .weight(1f)
-                                .padding(horizontal = 32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
+                            Spacer(modifier = Modifier.height(8.dp))
+
                             Column(
-                                modifier = Modifier.verticalScroll(rememberScrollState()),
-                                verticalArrangement = Arrangement.spacedBy(16.dp)
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .verticalScroll(rememberScrollState())
+                                    .padding(horizontal = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 SongInfo(
                                     song = currentSong,
                                     isLoggedIn = uiState.isLoggedIn,
                                     isLiked = uiState.isLiked,
                                     isLiking = uiState.isLiking,
-
                                     onToggleLike = playerViewModel::toggleLike,
                                     onShare = {
                                         currentSong?.let {
-                                            playerViewModel.shareSong(
-                                                context,
-                                                it
-                                            )
+                                            playerViewModel.shareSong(context, it)
                                         }
                                     },
                                     onAddToPlaylist = {
                                         currentSong?.let { addToPlaylistSong = it }
-                                    },
+                                    }
                                 )
 
                                 PlayerControlsSection(
                                     uiState = uiState,
-                                    playerViewModel = playerViewModel,
-                                )
-
-                                PlayerActionButtonsSection(
-                                    uiState = uiState,
-                                    playerViewModel = playerViewModel,
+                                    playerViewModel = playerViewModel
                                 )
                             }
                         }
                     }
-                }
 
+                    PlayerActionButtonsSection(
+                        uiState = uiState,
+                        playerViewModel = playerViewModel,
+                        modifier = Modifier.padding(8.dp)
+                    )
+                }
+            } else if (orientation == Configuration.ORIENTATION_LANDSCAPE) {
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(1f)
+                    ) {
+                        TopPlayer(
+                            currentSong = currentSong,
+                            isLyricsShown = uiState.lyricsShown,
+                            lyricsState = uiState.lyrics,
+                            positionMs = { playbackProgress.position.toLong() },
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .weight(1f)
+                        )
+                    }
+
+                    Box(
+                        modifier = Modifier
+                            .fillMaxHeight()
+                            .weight(1f)
+                            .padding(horizontal = 32.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Column(
+                            modifier = Modifier.verticalScroll(rememberScrollState()),
+                            verticalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            SongInfo(
+                                song = currentSong,
+                                isLoggedIn = uiState.isLoggedIn,
+                                isLiked = uiState.isLiked,
+                                isLiking = uiState.isLiking,
+
+                                onToggleLike = playerViewModel::toggleLike,
+                                onShare = {
+                                    currentSong?.let {
+                                        playerViewModel.shareSong(
+                                            context,
+                                            it
+                                        )
+                                    }
+                                },
+                                onAddToPlaylist = {
+                                    currentSong?.let { addToPlaylistSong = it }
+                                },
+                            )
+
+                            PlayerControlsSection(
+                                uiState = uiState,
+                                playerViewModel = playerViewModel,
+                            )
+
+                            PlayerActionButtonsSection(
+                                uiState = uiState,
+                                playerViewModel = playerViewModel,
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+                    .align(Alignment.TopCenter),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
                 FilledIconButton(
                     onClick = onCollapse,
                     shapes = IconButtonDefaults.shapes(),
-                    modifier = Modifier
-                        .align(Alignment.TopStart)
-                        .padding(8.dp),
                     colors = IconButtonDefaults.filledIconButtonColors(
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         contentColor = MaterialTheme.colorScheme.onSurface,
@@ -254,49 +260,73 @@ fun PlayerScreen(
                         contentDescription = stringResource(R.string.collapse_player),
                     )
                 }
+
+
+                FilledIconButton(
+                    onClick = {
+                        playerViewModel.setOutputSelectorVisibility(true)
+                    },
+                    shapes = IconButtonDefaults.shapes(),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        contentColor = MaterialTheme.colorScheme.onSurface,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = headphones,
+                        contentDescription = stringResource(R.string.audio_output_device_unknown),
+                    )
+                }
+
             }
-        }
 
-        if (uiState.isSpeedSelectorShown) {
-            SpeedSelectorBottomSheet(
-                changeVisibility = playerViewModel::setSpeedSelectorVisibility,
-                currentSpeed = uiState.playbackSpeed,
-                onSelectSpeed = playerViewModel::setPlaybackSpeed,
-            )
-        } else if (uiState.isQueueModalShown) {
-            QueueBottomSheet(
-                changeVisibility = playerViewModel::setQueueVisibility,
-                songs = uiState.queue,
-                currentIndex = uiState.currentIndex,
-                isMixActive = uiState.isMixActive,
-                isMixLoading = uiState.isMixLoading,
-                onToggleMix = playerViewModel::toggleMix,
-                onStartMix = { song -> PlayerManager.playMix(song) }
-            )
-        } else if (uiState.isSleepTimerModalShown) {
-            SleepTimerBottomSheet(
-                changeVisibility = playerViewModel::setSleepTimerSheetVisibility,
-                activeRemainingSeconds = uiState.sleepTimerRemainingSeconds,
-                onStartTimer = playerViewModel::startSleepTimer,
-                onStartEndOfSong = playerViewModel::startSleepTimerEndOfSong,
-                onCancelTimer = playerViewModel::cancelSleepTimer,
-            )
-        } else if (uiState.showVolumeDialog) {
-            VolumeBottomSheet(
-                changeVisibility = playerViewModel::updateShowVolumeDialog,
-                currentVolume = uiState.appVolume,
-                onVolumeChange = playerViewModel::setAppVolume
-            )
-        }
-
-        addToPlaylistSong?.let { song ->
-            AddToPlaylistBottomSheet(
-                song = song,
-                application = application,
-                onClose = { addToPlaylistSong = null },
-            )
         }
     }
+
+    if (uiState.isSpeedSelectorShown) {
+        SpeedSelectorBottomSheet(
+            changeVisibility = playerViewModel::setSpeedSelectorVisibility,
+            currentSpeed = uiState.playbackSpeed,
+            onSelectSpeed = playerViewModel::setPlaybackSpeed,
+        )
+    } else if (uiState.isQueueModalShown) {
+        QueueBottomSheet(
+            changeVisibility = playerViewModel::setQueueVisibility,
+            songs = uiState.queue,
+            currentIndex = uiState.currentIndex,
+            isMixActive = uiState.isMixActive,
+            isMixLoading = uiState.isMixLoading,
+            onToggleMix = playerViewModel::toggleMix,
+            onStartMix = { song -> PlayerManager.playMix(song) }
+        )
+    } else if (uiState.isSleepTimerModalShown) {
+        SleepTimerBottomSheet(
+            changeVisibility = playerViewModel::setSleepTimerSheetVisibility,
+            activeRemainingSeconds = uiState.sleepTimerRemainingSeconds,
+            onStartTimer = playerViewModel::startSleepTimer,
+            onStartEndOfSong = playerViewModel::startSleepTimerEndOfSong,
+            onCancelTimer = playerViewModel::cancelSleepTimer,
+        )
+    } else if (uiState.showVolumeDialog) {
+        VolumeBottomSheet(
+            changeVisibility = playerViewModel::updateShowVolumeDialog,
+            currentVolume = uiState.appVolume,
+            onVolumeChange = playerViewModel::setAppVolume
+        )
+    } else if (uiState.isOutputDeviceSelectorShown) {
+        AudioOutputBottomSheet(
+            changeVisibility = playerViewModel::setOutputSelectorVisibility,
+        )
+    }
+
+    addToPlaylistSong?.let { song ->
+        AddToPlaylistBottomSheet(
+            song = song,
+            application = application,
+            onClose = { addToPlaylistSong = null },
+        )
+    }
+}
 
 @Composable
 fun Thumbnail(

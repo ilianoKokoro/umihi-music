@@ -197,6 +197,12 @@ class PlayerViewModel(application: Application) :
         }
     }
 
+    fun setOutputSelectorVisibility(show: Boolean) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isOutputDeviceSelectorShown = show) }
+        }
+    }
+
     fun setPlaybackSpeed(speed: Float) {
         PlayerManager.setPlaybackSpeed(speed)
     }

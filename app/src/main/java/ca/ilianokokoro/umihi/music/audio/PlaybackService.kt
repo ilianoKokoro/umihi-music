@@ -2,6 +2,7 @@ package ca.ilianokokoro.umihi.music.audio
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.media.AudioDeviceInfo
 import android.media.audiofx.AudioEffect
 import android.media.audiofx.LoudnessEnhancer
 import android.net.Uri
@@ -65,7 +66,7 @@ class PlaybackService : MediaLibraryService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var loudnessEnhancer: LoudnessEnhancer? = null
     private var currentVolumePercent: Int = Constants.Player.Volume.DEFAULT_PERCENT
-
+    private lateinit var renderersFactory: PreferredDeviceRenderersFactory
     private lateinit var callback: UmihiMediaLibraryCallback
 
 
@@ -99,7 +100,9 @@ class PlaybackService : MediaLibraryService() {
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
             .build()
 
-        player = ExoPlayer.Builder(this)
+        renderersFactory = PreferredDeviceRenderersFactory(this)
+
+        player = ExoPlayer.Builder(this, renderersFactory)
             .setAudioAttributes(audioAttributes, true)
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .setHandleAudioBecomingNoisy(true)
@@ -303,6 +306,11 @@ class PlaybackService : MediaLibraryService() {
             }
         }
     }
+
+    fun setAudioOutputDevice(device: AudioDeviceInfo?) {
+        renderersFactory.setPreferredDevice(device)
+    }
+    
 
     override fun onGetSession(
         controllerInfo: MediaSession.ControllerInfo
