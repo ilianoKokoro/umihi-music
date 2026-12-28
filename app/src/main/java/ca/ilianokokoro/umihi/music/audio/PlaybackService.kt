@@ -264,6 +264,7 @@ class PlaybackService : MediaLibraryService() {
         player.addListener(callback)
 
         PlayerManager.registerPlaybackService(this)
+        PlayerManager.getPreferredOutputDevice()?.let { setAudioOutputDevice(it) }
         serviceScope.launch {
             val settings = datastoreRepository.getSettings()
             withContext(Dispatchers.Main) {
@@ -308,7 +309,9 @@ class PlaybackService : MediaLibraryService() {
     }
 
     fun setAudioOutputDevice(device: AudioDeviceInfo?) {
-        renderersFactory.setPreferredDevice(device)
+        if (::renderersFactory.isInitialized) {
+            renderersFactory.setPreferredDevice(device)
+        }
     }
     
 

@@ -16,10 +16,13 @@ fun AudioDeviceInfo.getAudioOutputName(context: Context): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N_MR1) {
             Settings.Global.getString(
                 context.contentResolver,
-                Settings.Global.DEVICE_NAME
-            )?.takeIf(String::isNotBlank) ?: Build.MODEL
+                Settings.Global.DEVICE_NAME,
+            )?.takeIf(String::isNotBlank)
+                ?: Build.MODEL.takeIf(String::isNotBlank)
+                ?: context.getString(R.string.audio_output_device_speaker)
         } else {
-            Build.MODEL
+            Build.MODEL.takeIf(String::isNotBlank)
+                ?: context.getString(R.string.audio_output_device_speaker)
         }
     } else {
         productName.toString()
@@ -33,25 +36,25 @@ fun AudioManager.getAudioDevice(output: AudioOutput): AudioDeviceInfo? {
         .firstOrNull { it.id.toString() == output.id }
 }
 
-fun AudioManager.getActiveDevice(): AudioDeviceInfo? {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        this.getAudioDevicesForAttributes(
+private fun AudioManager.getActiveDevice(): AudioDeviceInfo? {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        return getAudioDevicesForAttributes(
             AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_MEDIA)
                 .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                .build()
-        )
-            .firstOrNull()
-    } else {
-        null
+                .build(),
+        ).firstOrNull()
+    }
+
+    return getDevices(AudioManager.GET_DEVICES_OUTPUTS).maxByOrNull { device ->
+        typeOf(device.type)?.priority ?: 0
     }
 }
-
 
 fun AudioManager.getAudioOutputs(
     context: Context,
 ): List<AudioOutput> {
-    val activeDevice = this.getActiveDevice() ?: PlayerManager.getPreferredOutputDevice()
+    val activeDevice = PlayerManager.getPreferredOutputDevice() ?: this.getActiveDevice()
 
     return getDevices(AudioManager.GET_DEVICES_OUTPUTS)
         .mapNotNull { device ->

@@ -12,7 +12,8 @@ class PreferredDeviceRenderersFactory(
     context: Context,
 ) : DefaultRenderersFactory(context) {
 
-    lateinit var audioSink: DefaultAudioSink
+    private var preferredDevice: AudioDeviceInfo? = null
+    var audioSink: DefaultAudioSink? = null
         private set
 
     override fun buildAudioSink(
@@ -20,17 +21,20 @@ class PreferredDeviceRenderersFactory(
         enableFloatOutput: Boolean,
         enableAudioTrackPlaybackParams: Boolean,
     ): AudioSink {
-        audioSink = DefaultAudioSink.Builder(context)
+        val sink = DefaultAudioSink.Builder(context)
             .setEnableFloatOutput(enableFloatOutput)
             .setEnableAudioOutputPlaybackParameters(
-                enableAudioTrackPlaybackParams
+                enableAudioTrackPlaybackParams,
             )
             .build()
 
-        return audioSink
+        preferredDevice?.let { sink.setPreferredDevice(it) }
+        audioSink = sink
+        return sink
     }
 
     fun setPreferredDevice(device: AudioDeviceInfo?) {
-        audioSink.setPreferredDevice(device)
+        preferredDevice = device
+        audioSink?.setPreferredDevice(device)
     }
 }
