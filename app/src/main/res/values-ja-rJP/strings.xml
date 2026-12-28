@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">曲が利用できません</string>
     <string name="database_desctruction_title">ダウンロードが復元されています</string>
     <string name="database_destruction_text">このアップデートにより、一部のデータの保存方法が変更され、ローカルダウンロードがバックグラウンドで自動的に復元されます。 プレイリストを復元するには、もう一度ダウンロードしてください。すでに持っているダウンロードがあります。</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>
