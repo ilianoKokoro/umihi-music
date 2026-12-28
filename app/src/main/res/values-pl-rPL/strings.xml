@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Utwór niedostępny</string>
     <string name="database_desctruction_title">Pobieranie jest przywracane</string>
     <string name="database_destruction_text">Ta aktualizacja zmieniła sposób przechowywania niektórych danych, aby Twoje lokalne pliki zostały automatycznie przywrócone w tle. Aby przywrócić playlistę, po prostu pobierz ją ponownie i znajdziesz już pobrane pliki.</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>
