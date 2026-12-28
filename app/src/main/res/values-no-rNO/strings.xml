@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Sangen er utilgjengelig</string>
     <string name="database_desctruction_title">Nedlastinger gjenopprettes</string>
     <string name="database_destruction_text">Denne oppdateringen endret hvordan data blir lagret, slik at dine lokale nedlastinger blir automatisk gjenopprettet i bakgrunnen. For å gjenopprette en spilleliste, bare last den ned igjen, og den vil finne de nedlastingene du allerede har.</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>
