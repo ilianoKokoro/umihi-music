@@ -26,6 +26,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,7 @@ import ca.ilianokokoro.umihi.music.ui.screens.player.PlayerViewModel
 import ca.ilianokokoro.umihi.music.ui.theme.AdaptivePlayerTheme
 import ca.ilianokokoro.umihi.music.ui.theme.rememberArtworkColor
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.launch
@@ -120,19 +122,27 @@ fun ExpandablePlayer(
 
         var savedAnchor by rememberSaveable { mutableStateOf(PlayerAnchor.Collapsed) }
 
-        val state = remember(collapsedPx, dismissedPx) {
+        val anchors = remember(collapsedPx, dismissedPx) {
+            DraggableAnchors {
+                PlayerAnchor.Expanded at 0f
+                PlayerAnchor.Collapsed at collapsedPx
+                PlayerAnchor.Dismissed at dismissedPx
+            }
+        }
+
+        val state = remember {
             AnchoredDraggableState(
                 initialValue = if (savedAnchor == PlayerAnchor.Dismissed) {
                     PlayerAnchor.Collapsed
                 } else {
                     savedAnchor
                 },
-                anchors = DraggableAnchors {
-                    PlayerAnchor.Expanded at 0f
-                    PlayerAnchor.Collapsed at collapsedPx
-                    PlayerAnchor.Dismissed at dismissedPx
-                },
+                anchors = anchors,
             )
+        }
+
+        SideEffect {
+            state.updateAnchors(anchors, newTarget = state.targetValue)
         }
 
         val offset by remember(state, collapsedPx) {
@@ -148,19 +158,24 @@ fun ExpandablePlayer(
         val collapseSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
 
         fun settle(target: PlayerAnchor, spec: AnimationSpec<Float> = expandSpec) {
-            scope.launch { state.animateTo(target, spec) }
+            savedAnchor = target
+            scope.launch(start = CoroutineStart.UNDISPATCHED) { state.animateTo(target, spec) }
         }
 
         val currentState by rememberUpdatedState(state)
 
         LaunchedEffect(Unit) {
             PlayerManager.playerOpenRequests.collect {
-                currentState.animateTo(PlayerAnchor.Expanded, expandSpec)
+                savedAnchor = PlayerAnchor.Expanded
+                scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                    currentState.animateTo(PlayerAnchor.Expanded, expandSpec)
+                }
             }
         }
 
         LaunchedEffect(isVisible) {
             if (!isVisible) {
+                savedAnchor = PlayerAnchor.Collapsed
                 state.snapTo(PlayerAnchor.Collapsed)
             }
         }
@@ -183,6 +198,7 @@ fun ExpandablePlayer(
 
         LaunchedEffect(state.settledValue) {
             if (state.settledValue == PlayerAnchor.Dismissed) {
+                savedAnchor = PlayerAnchor.Collapsed
                 onClose()
             } else {
                 savedAnchor = state.settledValue
@@ -190,8 +206,7 @@ fun ExpandablePlayer(
         }
 
         PredictiveBackHandler(
-            enabled = state.currentValue == PlayerAnchor.Expanded ||
-                    state.targetValue == PlayerAnchor.Expanded
+            enabled = state.targetValue == PlayerAnchor.Expanded
         ) { events ->
             try {
                 state.anchoredDrag {
@@ -200,10 +215,12 @@ fun ExpandablePlayer(
                     }
                 }
             } catch (e: CancellationException) {
-                state.animateTo(PlayerAnchor.Expanded, expandSpec)
+                savedAnchor = PlayerAnchor.Expanded
+                scope.launch { state.animateTo(PlayerAnchor.Expanded, expandSpec) }
                 throw e
             }
 
+            savedAnchor = PlayerAnchor.Collapsed
             state.animateTo(PlayerAnchor.Collapsed, collapseSpec)
         }
 
