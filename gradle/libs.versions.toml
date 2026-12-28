@@ -31,7 +31,7 @@ materialKolorMaterial3 = "6.1.0"
 # Jitpack
 newpipeextractor = "v0.27.2"
 innertubex = "v0.14.0"
-ktor = "3.6.2"
+ktor = "3.6.3"
 
 [libraries]
 androidx-core = { module = "androidx.core:core", version.ref = "core" }
