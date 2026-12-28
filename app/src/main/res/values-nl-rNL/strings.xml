@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Nummer niet beschikbaar</string>
     <string name="database_desctruction_title">Downloads worden teruggezet</string>
     <string name="database_destruction_text">Deze update veranderde hoe sommige gegevens worden opgeslagen, zodat uw lokale downloads automatisch worden hersteld op de achtergrond. Om een afspeellijst te herstellen download je het gewoon opnieuw en vind je de downloads die je al hebt.</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>
