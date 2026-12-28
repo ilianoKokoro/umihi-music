@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Skladba není k dispozici</string>
     <string name="database_desctruction_title">Stahování se obnovuje</string>
     <string name="database_destruction_text">Tato aktualizace změnila způsob ukládání některých dat, takže místní stahování jsou automaticky obnovována na pozadí. Chcete-li obnovit seznam skladeb, jednoduše jej stáhněte znovu a najdete stažení, která již máte.</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>
