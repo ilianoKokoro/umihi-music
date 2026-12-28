@@ -159,6 +159,7 @@
     <string name="remove_library_text">Are you sure you want to remove this playlist from your library ? You can add it again later.</string>
     <string name="remove_from_queue">Remove from queue</string>
     <string name="downloaded">Downloaded</string>
+    <string name="recently_played">Recently played</string>
     <string name="explicit">Explicit</string>
     <string name="failed_get_local_song">Failed to get song from local repository</string>
     <string name="failed_get_to_login_cookies">Failed to get to login cookies</string>
