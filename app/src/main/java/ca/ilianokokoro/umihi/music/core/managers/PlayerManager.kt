@@ -3,10 +3,8 @@ package ca.ilianokokoro.umihi.music.core.managers
 import android.content.ComponentName
 import android.content.Context
 import android.media.AudioDeviceInfo
-import android.media.AudioManager
 import android.widget.Toast
 import androidx.annotation.OptIn
-import androidx.core.content.getSystemService
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
@@ -21,7 +19,6 @@ import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper
 import ca.ilianokokoro.umihi.music.data.datasources.SongDataSource
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
-import ca.ilianokokoro.umihi.music.extensions.getAudioDevice
 import ca.ilianokokoro.umihi.music.extensions.toSong
 import ca.ilianokokoro.umihi.music.models.PlaybackAudioInfo
 import ca.ilianokokoro.umihi.music.models.Playlist
@@ -680,8 +677,7 @@ object PlayerManager {
     }
 
     fun setOutputDevice(outputDevice: AudioOutput, context: Context) {
-        val audioManager = context.getSystemService<AudioManager>()
-        val device = audioManager?.getAudioDevice(outputDevice) ?: return
+        val device = AudioOutputManager.getAudioDevice(context, outputDevice) ?: return
 
         playbackService?.setAudioOutputDevice(device)
         preferredOutputDevice = device

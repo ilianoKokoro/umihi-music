@@ -1,6 +1,5 @@
 package ca.ilianokokoro.umihi.music.ui.components.bottomsheet
 
-import android.media.AudioManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,10 +28,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import androidx.core.content.getSystemService
 import ca.ilianokokoro.umihi.music.R
+import ca.ilianokokoro.umihi.music.core.managers.AudioOutputManager
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
-import ca.ilianokokoro.umihi.music.extensions.getAudioOutputs
 import ca.ilianokokoro.umihi.music.models.audio.AudioOutputType
 import ca.ilianokokoro.umihi.music.ui.components.SheetHeader
 import ca.ilianokokoro.umihi.music.ui.icons.headphones
@@ -55,8 +53,7 @@ fun AudioOutputBottomSheet(
             SheetValue.Hidden, SheetValue.Expanded
         )
     )
-    val audioManager = remember(context) { context.getSystemService<AudioManager>() }
-    val outputs = remember(audioManager, context) { audioManager?.getAudioOutputs(context).orEmpty() }
+    val outputs = remember(context) { AudioOutputManager.getAudioOutputs(context) }
 
     fun dismiss() {
         scope.launch { sheetState.hide() }.invokeOnCompletion { changeVisibility(false) }
