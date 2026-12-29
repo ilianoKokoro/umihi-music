@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Bài hát không khả dụng</string>
     <string name="database_desctruction_title">Downloads are being restored</string>
     <string name="database_destruction_text">This update changed how some data is stored, so your local downloads are being automatically restored in the background. To restore a playlist, simply download it again, and it will find the downloads you already have.</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>

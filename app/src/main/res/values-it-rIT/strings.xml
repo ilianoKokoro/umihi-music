@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Brano non disponibile</string>
     <string name="database_desctruction_title">Download in corso di ripristino</string>
     <string name="database_destruction_text">Questo aggiornamento ha cambiato il modo in cui alcuni dati vengono memorizzati, quindi i download locali vengono ripristinati automaticamente in background. Per ripristinare una playlist, è sufficiente scaricarla di nuovo, e troverà i download che hai già.</string>
+    <string name="audio_output_device_speaker">Altoparlante dispositivo</string>
+    <string name="audio_output_device_unknown">Uscita audio</string>
 </resources>

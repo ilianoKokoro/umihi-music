@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Пісня недоступна</string>
     <string name="database_desctruction_title">Завантаження відновлюються</string>
     <string name="database_destruction_text">Це оновлення змінило спосіб зберігання даних, тому ваші локальні завантаження автоматично відновлюються у фоновому режимі. Щоб відновити список відтворення, просто завантажте його знову, і вони знайдуть вже наявні завантаження.</string>
+    <string name="audio_output_device_speaker">Динамік пристрою</string>
+    <string name="audio_output_device_unknown">Вивід звуку</string>
 </resources>

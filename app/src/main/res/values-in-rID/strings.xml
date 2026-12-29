@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Lagu tidak tersedia</string>
     <string name="database_desctruction_title">Unduhan sedang dipulihkan</string>
     <string name="database_destruction_text">Pembaharuan ini mengubah cara data tersimpan, unduhan lokal anda sedang dipulihkan secar otomatis di latsr belakang. Untuk memulih playlist, unduh playlist tersebut lagi dan unduhan anda yang sudah ada akan otomatis terdeteksi.</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>

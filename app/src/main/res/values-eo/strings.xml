@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Song unavaiwabwe</string>
     <string name="database_desctruction_title">Downwoads awe bein westowed</string>
     <string name="database_destruction_text">Dis upwdate changed how some dwata is stowed, so youw wocaw downwoads awe bein automagically westowed in da backgwound :3 To westowe a pwaywist, simpwy downwoad it again n it wiw find da downwoads you awweady have.</string>
+    <string name="audio_output_device_speaker">Device speaker</string>
+    <string name="audio_output_device_unknown">Audio output</string>
 </resources>

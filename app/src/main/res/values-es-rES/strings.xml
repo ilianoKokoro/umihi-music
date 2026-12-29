@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Canción no disponible</string>
     <string name="database_desctruction_title">Se están restaurando las descargas</string>
     <string name="database_destruction_text">Esta actualización ha cambiado la forma en que se almacenan algunos datos, por lo que sus descargas locales se restauran automáticamente en segundo plano. Para restaurar una lista de reproducción, simplemente descárguela de nuevo, y encontrará las descargas que ya tiene.</string>
+    <string name="audio_output_device_speaker">altavoz del dispositivo</string>
+    <string name="audio_output_device_unknown">Salida de audio</string>
 </resources>

@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Kappale ei käytettävissä</string>
     <string name="database_desctruction_title">Lataukset palautetaan</string>
     <string name="database_destruction_text">Tämä päivitys on muuttunut, miten tietoja tallennetaan, joten paikalliset lataukset palautetaan automaattisesti taustalle. Voit palauttaa soittolistan, lataa se uudelleen, ja se löytää latauksia sinulla jo on.</string>
+    <string name="audio_output_device_speaker">Laitteen kaiutin</string>
+    <string name="audio_output_device_unknown">Äänen ulostulo</string>
 </resources>

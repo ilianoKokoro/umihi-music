@@ -202,4 +202,6 @@
     <string name="song_unavailable_message">Песня недоступна</string>
     <string name="database_desctruction_title">Загрузки восстанавливаются</string>
     <string name="database_destruction_text">Это обновление изменилось, как хранятся некоторые данные, так что локальные загрузки будут автоматически восстановлены в фоновом режиме. Чтобы восстановить список воспроизведения, просто скачайте его снова, и он найдет уже имеющиеся у вас загрузки.</string>
+    <string name="audio_output_device_speaker">Динамик устройства</string>
+    <string name="audio_output_device_unknown">Аудиовыход</string>
 </resources>
