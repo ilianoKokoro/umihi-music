@@ -202,6 +202,6 @@
     <string name="song_unavailable_message">Chanson indisponible</string>
     <string name="database_desctruction_title">Les téléchargements sont en cours de rétablissement</string>
     <string name="database_destruction_text">Cette mise à jour a modifié la manière dont certaines données sont stockées ; vos fichiers téléchargés localement sont donc automatiquement restaurés en arrière-plan. Pour restaurer une playlist, il vous suffit de la télécharger à nouveau : l\'application détectera alors les fichiers que vous possédez déjà.</string>
-    <string name="audio_output_device_speaker">Device speaker</string>
-    <string name="audio_output_device_unknown">Audio output</string>
+    <string name="audio_output_device_speaker">Haut-parleur de l\'appareil</string>
+    <string name="audio_output_device_unknown">Sortie audio</string>
 </resources>
