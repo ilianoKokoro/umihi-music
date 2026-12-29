@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -95,12 +96,11 @@ fun PlaylistScreen(
     }
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = modifier.fillMaxSize()
     ) {
         Scaffold(topBar = {
             if (uiState.showingSearch) {
                 TopAppBar(
-                    modifier = modifier,
                     navigationIcon = {
                         BackButton(onBack = onBack)
                     },
@@ -164,7 +164,7 @@ fun PlaylistScreen(
             }
         }) { paddingValues ->
             Column(
-                modifier = modifier
+                modifier = Modifier
                     .fillMaxSize()
             ) {
 
@@ -188,7 +188,7 @@ fun PlaylistScreen(
                     val pullToRefreshState = rememberPullToRefreshState()
 
                     Box(
-                        modifier = modifier
+                        modifier = Modifier
                             .fillMaxSize()
                     ) {
                         PullToRefreshBox(
@@ -199,14 +199,16 @@ fun PlaylistScreen(
                                 PullToRefreshDefaults.LoadingIndicator(
                                     state = pullToRefreshState,
                                     isRefreshing = uiState.isRefreshing,
-                                    Modifier.align(Alignment.TopCenter)
+                                    modifier = Modifier
+                                        .align(Alignment.TopCenter)
+                                        .offset(y = paddingValues.calculateTopPadding())
                                 )
                             },
-                            modifier = modifier
+                            modifier = Modifier
                                 .fillMaxSize()
                         ) {
                             LazyColumn(
-                                modifier = modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxSize(),
                                 contentPadding = PaddingValues(bottom = Constants.Ui.SCROLLABLE_BOTTOM_PADDING),
                             ) {
                                 item { Spacer(modifier = Modifier.height(paddingValues.calculateTopPadding())) }

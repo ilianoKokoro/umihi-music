@@ -44,7 +44,7 @@ fun PlaylistHeader(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(16.dp),
     ) {
-        Column(modifier = modifier.padding(vertical = 8.dp, horizontal = 12.dp)) {
+        Column(modifier = Modifier.padding(vertical = 8.dp, horizontal = 12.dp)) {
             PlaylistInfo(
                 playlist = playlist,
                 isDownloading = isDownloading,

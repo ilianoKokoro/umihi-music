@@ -97,7 +97,7 @@ fun QueueBottomSheet(
             SheetHeader(
                 icon = queue_music,
                 title = stringResource(R.string.playing_now),
-                modifier = modifier.padding(start = 8.dp, end = 8.dp, bottom = 12.dp),
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 12.dp),
             )
 
             ToggleButton(
@@ -133,7 +133,7 @@ fun QueueBottomSheet(
                         Text(
                             stringResource(R.string.queue_empty),
                             textAlign = TextAlign.Center,
-                            modifier = modifier
+                            modifier = Modifier
                                 .fillMaxSize()
                         )
                     }
