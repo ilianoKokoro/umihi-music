@@ -3,9 +3,9 @@ import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
 import java.io.FileInputStream
 import java.util.Properties
 
-val appVersionName = "1.17.0"
+val appVersionName = "1.17.1"
 
-val appVersionCode = 11700
+val appVersionCode = 11701
 
 
 val beta: Boolean = (project.findProperty("beta") as String?)?.toBoolean() ?: true
@@ -263,7 +263,7 @@ dependencies {
     // Dynamic theme and palette
     implementation(libs.material.kolor.material3)
     implementation(libs.material.kolor.palette)
-    
+
     // Ktor
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)

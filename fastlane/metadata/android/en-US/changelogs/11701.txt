@@ -1,0 +1,15 @@
+Features:
+- Added player option to switch audio device
+- Added dynamic theme on player based on album cover
+- Redesigned part of the player layout
+- Added song caching for faster playlist reopening
+- Improved the download progress UI
+- Added automatic download restoration after updates
+- Added support for playing age restricted songs (in beta)
+- Reduced the amount of "Source Errors"
+Bug fixes:
+- Fixed song count not showing for some playlists
+- Fixed scrolling up closing queue
+- Fixed player reopening
+- Fixed close player button overlapping lyrics
+- Fixed add to player buttons overflowing
