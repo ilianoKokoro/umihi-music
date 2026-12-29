@@ -202,6 +202,6 @@
     <string name="song_unavailable_message">Song nicht verfügbar</string>
     <string name="database_desctruction_title">Downloads werden wiederhergestellt</string>
     <string name="database_destruction_text">Dieses Update hat die Speicherung einiger Daten geändert, so dass Ihre lokalen Downloads automatisch im Hintergrund wiederhergestellt werden. Um eine Wiedergabeliste wiederherzustellen, laden Sie sie einfach erneut herunter und finden Sie die Downloads, die Sie bereits haben.</string>
-    <string name="audio_output_device_speaker">Device speaker</string>
-    <string name="audio_output_device_unknown">Audio output</string>
+    <string name="audio_output_device_speaker">Gerätesprecher</string>
+    <string name="audio_output_device_unknown">Audioausgabe</string>
 </resources>
