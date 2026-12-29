@@ -202,6 +202,6 @@
     <string name="song_unavailable_message">Melodie indisponibilă</string>
     <string name="database_desctruction_title">Descărcările sunt în curs de restaurare</string>
     <string name="database_destruction_text">Această actualizare a schimbat modul în care sunt stocate unele date, astfel încât descărcările locale sunt restabilite automat în fundal. Pentru a restabili o listă de redare, descărcați-o din nou și veți găsi descărcările pe care le aveți deja.</string>
-    <string name="audio_output_device_speaker">Device speaker</string>
-    <string name="audio_output_device_unknown">Audio output</string>
+    <string name="audio_output_device_speaker">Difuzor dispozitiv</string>
+    <string name="audio_output_device_unknown">Ieşire audio</string>
 </resources>
