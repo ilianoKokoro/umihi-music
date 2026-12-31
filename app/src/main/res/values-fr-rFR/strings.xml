@@ -187,6 +187,8 @@
     <string name="theme_dark">Sombre</string>
     <string name="theme_light">Clair</string>
     <string name="theme_system">Suivre le système</string>
+    <string name="dynamic_player_theme_title">Dynamic Player Theme</string>
+    <string name="dynamic_player_theme_description">Colors the player based on the current song\'s album cover</string>
     <string name="change_download_location">Modifier l\'emplacement de téléchargement</string>
     <string name="current_location">Emplacement actuel : %1$s</string>
     <string name="internal">Interne</string>
