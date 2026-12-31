@@ -187,6 +187,8 @@
     <string name="theme_dark">Tối</string>
     <string name="theme_light">Sáng</string>
     <string name="theme_system">Theo hệ thống</string>
+    <string name="dynamic_player_theme_title">Dynamic Player Theme</string>
+    <string name="dynamic_player_theme_description">Colors the player based on the current song\'s album cover</string>
     <string name="change_download_location">Thay đổi vị trí tải về</string>
     <string name="current_location">Vị trí hiện tại : %1$s</string>
     <string name="internal">Bộ nhớ trong</string>
