@@ -22,6 +22,7 @@ data class PlayerState(
     val playbackSpeed: Float = 1.0f,
     val isLoggedIn: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val dynamicPlayerTheme: Boolean = true,
     val isLiked: Boolean = false,
     val isLiking: Boolean = false,
     val showVolumeDialog: Boolean = false,

@@ -101,7 +101,13 @@ fun ExpandablePlayer(
     val uiState = playerViewModel.uiState.collectAsStateWithLifecycle().value
     val currentSong = uiState.queue.getOrNull(uiState.currentIndex)
     val imageHref = currentSong?.thumbnailPath ?: currentSong?.thumbnailHref
-    val artworkColor = rememberArtworkColor(imageHref)
+    val artworkColor = rememberArtworkColor(
+        if (uiState.dynamicPlayerTheme) {
+            imageHref
+        } else {
+            null
+        }
+    )
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val density = LocalDensity.current

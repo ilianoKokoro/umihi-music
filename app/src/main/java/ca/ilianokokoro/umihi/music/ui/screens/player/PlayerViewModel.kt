@@ -125,6 +125,7 @@ class PlayerViewModel(application: Application) :
                     it.copy(
                         isLoggedIn = settings.cookies.isNotEmpty(),
                         themeMode = settings.themeMode,
+                        dynamicPlayerTheme = settings.dynamicPlayerTheme,
                     )
                 }
             }

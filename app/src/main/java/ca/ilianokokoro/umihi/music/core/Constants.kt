@@ -106,6 +106,7 @@ object Constants {
         const val THUMBNAIL_CACHE_SIZE_KEY = "thumbnail-cache-size"
         const val APP_VOLUME_KEY = "app-volume"
         const val THEME_MODE_KEY = "theme-mode"
+        const val DYNAMIC_PLAYER_THEME = "dynamic-player-theme"
         const val DOWNLOAD_LOCATION = "download-location"
         const val PLAYLIST_DISPLAY = "playlist-display"
     }

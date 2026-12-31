@@ -72,6 +72,7 @@ import ca.ilianokokoro.umihi.music.ui.icons.login
 import ca.ilianokokoro.umihi.music.ui.icons.logout
 import ca.ilianokokoro.umihi.music.ui.icons.memory
 import ca.ilianokokoro.umihi.music.ui.icons.mobile
+import ca.ilianokokoro.umihi.music.ui.icons.palette
 import ca.ilianokokoro.umihi.music.ui.icons.system_update
 import ca.ilianokokoro.umihi.music.ui.icons.text_snippet
 import ca.ilianokokoro.umihi.music.ui.icons.update
@@ -281,6 +282,19 @@ fun SettingsScreen(
                             },
                             onClick = {
                                 settingsViewModel.updateShowThemeSelectorSheet(true)
+                            }
+                        )
+                        SettingSpacer()
+                        BooleanSettingItem(
+                            title = stringResource(R.string.dynamic_player_theme_title),
+                            subtitle = stringResource(R.string.dynamic_player_theme_description),
+                            leadingIcon = palette,
+                            value = screenState.settings.dynamicPlayerTheme,
+                            onToggle = {
+                                settingsViewModel.updateSetting(
+                                    PreferenceKeys.DYNAMIC_PLAYER_THEME,
+                                    it
+                                )
                             }
                         )
                         SettingSpacer()

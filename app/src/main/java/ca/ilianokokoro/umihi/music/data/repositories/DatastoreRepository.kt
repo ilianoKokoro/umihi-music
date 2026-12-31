@@ -20,6 +20,7 @@ import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.Prefere
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.DATA_SYNC_ID
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.DOWNLOAD_LOCATION
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.DOWNLOAD_ON_METERED
+import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.DYNAMIC_PLAYER_THEME
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.EXOPLAYER_CACHE_SIZE
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.KEEP_SCREEN_ON
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.PreferenceKeys.OFFLINE_MODE
@@ -58,6 +59,7 @@ class DatastoreRepository(private val context: Context) {
         val THUMBNAIL_CACHE_SIZE = intPreferencesKey(Constants.Datastore.THUMBNAIL_CACHE_SIZE_KEY)
         val APP_VOLUME = intPreferencesKey(Constants.Datastore.APP_VOLUME_KEY)
         val THEME_MODE = stringPreferencesKey(Constants.Datastore.THEME_MODE_KEY)
+        val DYNAMIC_PLAYER_THEME = booleanPreferencesKey(Constants.Datastore.DYNAMIC_PLAYER_THEME)
         val DOWNLOAD_LOCATION = stringPreferencesKey(Constants.Datastore.DOWNLOAD_LOCATION)
         val PLAYLIST_DISPLAY = stringPreferencesKey(Constants.Datastore.PLAYLIST_DISPLAY)
     }
@@ -90,6 +92,7 @@ class DatastoreRepository(private val context: Context) {
         val appVolume = it[APP_VOLUME] ?: Constants.Player.Volume.DEFAULT_PERCENT
         val themeMode =
             it[THEME_MODE]?.let { modeStr -> ThemeMode.fromString(modeStr) } ?: ThemeMode.SYSTEM
+        val dynamicPlayerTheme = it[DYNAMIC_PLAYER_THEME] ?: true
         val cookies = cookies.first()
         val dataSyncId = dataSyncId.first()
         val downloadLocation = it[DOWNLOAD_LOCATION]
@@ -114,6 +117,7 @@ class DatastoreRepository(private val context: Context) {
             thumbnailCacheSizeMB = thumbnailCacheSize,
             appVolume = appVolume,
             themeMode = themeMode,
+            dynamicPlayerTheme = dynamicPlayerTheme,
             downloadLocation = downloadLocation,
             playlistDisplay = playlistDisplay,
         )

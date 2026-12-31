@@ -22,6 +22,7 @@ data class UmihiSettings(
     val thumbnailCacheSizeMB: Int,
     val appVolume: Int,
     val themeMode: ThemeMode,
+    val dynamicPlayerTheme: Boolean,
     val downloadLocation: Uri?,
     val playlistDisplay: PlaylistDisplay,
 ) {
