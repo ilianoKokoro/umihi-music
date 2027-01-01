@@ -187,8 +187,8 @@
     <string name="theme_dark">Tmavý</string>
     <string name="theme_light">Světlý</string>
     <string name="theme_system">Sledovat systém</string>
-    <string name="dynamic_player_theme_title">Dynamic Player Theme</string>
-    <string name="dynamic_player_theme_description">Colors the player based on the current song\'s album cover</string>
+    <string name="dynamic_player_theme_title">Dynamický motiv přehrávače</string>
+    <string name="dynamic_player_theme_description">Barví hráče na základě obálky alba aktuální skladby</string>
     <string name="change_download_location">Změnit umístění stahování</string>
     <string name="current_location">Aktuální poloha : %1$s</string>
     <string name="internal">Interní</string>
