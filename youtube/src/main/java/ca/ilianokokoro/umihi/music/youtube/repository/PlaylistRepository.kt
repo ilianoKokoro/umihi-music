@@ -7,7 +7,7 @@ import ca.ilianokokoro.umihi.music.youtube.models.YoutubePlaylist
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubePrivacy
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.network.YoutubeApiClient
-import ca.ilianokokoro.umihi.music.youtube.parsing.parser.PlaylistParser
+import ca.ilianokokoro.umihi.music.youtube.parsing.parsers.PlaylistParser
 import kotlinx.serialization.json.JsonArray
 
 class PlaylistRepository {

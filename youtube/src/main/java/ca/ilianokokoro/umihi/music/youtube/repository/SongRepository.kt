@@ -4,8 +4,8 @@ import ca.ilianokokoro.umihi.music.youtube.models.YoutubeAuth
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeMixPage
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.network.YoutubeApiClient
-import ca.ilianokokoro.umihi.music.youtube.parsing.parser.MixParser
-import ca.ilianokokoro.umihi.music.youtube.parsing.parser.SongParser
+import ca.ilianokokoro.umihi.music.youtube.parsing.parsers.MixParser
+import ca.ilianokokoro.umihi.music.youtube.parsing.parsers.SongParser
 
 class SongRepository {
 

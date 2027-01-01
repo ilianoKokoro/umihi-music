@@ -4,8 +4,6 @@ import ca.ilianokokoro.umihi.music.youtube.constants.Urls
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeAuth
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubePrivacy
 import io.ktor.http.URLBuilder
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
@@ -373,7 +371,7 @@ object YoutubeApiClient {
         client: JsonObject? = null,
         visitorData: String? = null,
         fields: String? = null,
-    ): String = withContext(Dispatchers.IO) {
+    ): String {
         val requestUrl = if (fields != null) {
             URLBuilder(url)
                 .apply { parameters.append("fields", fields) }
@@ -382,7 +380,7 @@ object YoutubeApiClient {
             url
         }
 
-        UmihiHttpClient.ktorClient
+        return UmihiHttpClient.ktorClient
             .postYoutubeJson(
                 urlString = requestUrl,
                 body = body,

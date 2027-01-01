@@ -6,7 +6,7 @@ import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.network.UmihiHttpClient
 import ca.ilianokokoro.umihi.music.youtube.network.bodyOrThrow
 import ca.ilianokokoro.umihi.music.youtube.network.postInnertube
-import ca.ilianokokoro.umihi.music.youtube.parsing.parser.SearchParser
+import ca.ilianokokoro.umihi.music.youtube.parsing.parsers.SearchParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.put

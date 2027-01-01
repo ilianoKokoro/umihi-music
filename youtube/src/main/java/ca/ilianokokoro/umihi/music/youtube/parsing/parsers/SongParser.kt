@@ -1,4 +1,4 @@
-package ca.ilianokokoro.umihi.music.youtube.parsing.parser
+package ca.ilianokokoro.umihi.music.youtube.parsing.parsers
 
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.parsing.getBestThumbnailUrl

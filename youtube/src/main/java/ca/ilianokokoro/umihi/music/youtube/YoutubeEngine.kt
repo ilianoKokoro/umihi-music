@@ -13,10 +13,10 @@ import ca.ilianokokoro.umihi.music.youtube.repository.SearchRepository
 import ca.ilianokokoro.umihi.music.youtube.repository.SongRepository
 import io.ktor.client.request.head
 import io.ktor.client.request.header
+import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.net.URI
 
 class YoutubeEngine internal constructor(
     private val searchRepository: SearchRepository,
@@ -134,24 +134,18 @@ class YoutubeEngine internal constructor(
     }
 
     fun extractVideoId(url: String): String? {
-        val uri = try {
-            URI(url)
+        val parsedUrl = try {
+            Url(url)
         } catch (_: Exception) {
             return null
         }
-        val host = uri.host?.lowercase() ?: return null
+        val host = parsedUrl.host.lowercase()
 
         return when {
-            host.contains("youtu.be") -> uri.path
-                ?.split('/')
-                ?.lastOrNull { it.isNotEmpty() }
+            host.contains("youtu.be") -> parsedUrl.segments.lastOrNull()
 
             host.contains("youtube.com") || host.contains("music.youtube.com") ->
-                uri.query
-                    ?.split('&')
-                    ?.firstOrNull { it.startsWith("v=") }
-                    ?.substringAfter("v=")
-                    ?.takeIf { it.isNotEmpty() }
+                parsedUrl.parameters["v"]?.takeIf { it.isNotEmpty() }
 
             else -> null
         }
