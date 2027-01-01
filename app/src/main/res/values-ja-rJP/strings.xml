@@ -187,8 +187,8 @@
     <string name="theme_dark">ダーク</string>
     <string name="theme_light">ライト</string>
     <string name="theme_system">システムをフォロー</string>
-    <string name="dynamic_player_theme_title">Dynamic Player Theme</string>
-    <string name="dynamic_player_theme_description">Colors the player based on the current song\'s album cover</string>
+    <string name="dynamic_player_theme_title">ダイナミックプレーヤーのテーマ</string>
+    <string name="dynamic_player_theme_description">現在の曲のアルバムカバーに基づいてプレイヤーに色を付ける</string>
     <string name="change_download_location">ダウンロード場所の変更</string>
     <string name="current_location">現在地： %1$s</string>
     <string name="internal">内部</string>
