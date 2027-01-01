@@ -187,8 +187,8 @@
     <string name="theme_dark">Ciemny</string>
     <string name="theme_light">Światło</string>
     <string name="theme_system">Śledź system</string>
-    <string name="dynamic_player_theme_title">Dynamic Player Theme</string>
-    <string name="dynamic_player_theme_description">Colors the player based on the current song\'s album cover</string>
+    <string name="dynamic_player_theme_title">Dynamiczny motyw gracza</string>
+    <string name="dynamic_player_theme_description">Koloruje odtwarzacza na podstawie okładki albumu utworu</string>
     <string name="change_download_location">Zmień lokalizację pobierania</string>
     <string name="current_location">Bieżąca lokalizacja: %1$s</string>
     <string name="internal">Wewnętrzne</string>
