@@ -187,8 +187,8 @@
     <string name="theme_dark">Mørk</string>
     <string name="theme_light">Lys</string>
     <string name="theme_system">Følg system</string>
-    <string name="dynamic_player_theme_title">Dynamic Player Theme</string>
-    <string name="dynamic_player_theme_description">Colors the player based on the current song\'s album cover</string>
+    <string name="dynamic_player_theme_title">Dynamisk spiller Tema</string>
+    <string name="dynamic_player_theme_description">Farger spilleren basert på gjeldende sangs albumomslag</string>
     <string name="change_download_location">Endre nedlastingssted</string>
     <string name="current_location">Nåværende plassering: %1$s</string>
     <string name="internal">Intern</string>
