@@ -187,8 +187,8 @@
     <string name="theme_dark">Σκοτεινό</string>
     <string name="theme_light">Φωτεινό</string>
     <string name="theme_system">Ακολουθήστε Το Σύστημα</string>
-    <string name="dynamic_player_theme_title">Dynamic Player Theme</string>
-    <string name="dynamic_player_theme_description">Colors the player based on the current song\'s album cover</string>
+    <string name="dynamic_player_theme_title">Θέμα Δυναμικής Αναπαραγωγής</string>
+    <string name="dynamic_player_theme_description">Χρωματίζει τον παίκτη με βάση το εξώφυλλο του τρέχοντος τραγουδιού</string>
     <string name="change_download_location">Αλλαγή Τοποθεσίας Λήψης</string>
     <string name="current_location">Τρέχουσα τοποθεσία : %1$s</string>
     <string name="internal">Εσωτερική</string>
