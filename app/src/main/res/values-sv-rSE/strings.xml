@@ -187,6 +187,8 @@
     <string name="theme_dark">Mörk</string>
     <string name="theme_light">Ljus</string>
     <string name="theme_system">Följ systemet</string>
+    <string name="dynamic_player_theme_title">Dynamiskt spelartema</string>
+    <string name="dynamic_player_theme_description">Färger spelaren baserat på den aktuella låtens skivomslag</string>
     <string name="change_download_location">Ändra nedladdningsplats</string>
     <string name="current_location">Nuvarande plats: %1$s</string>
     <string name="internal">Intern</string>

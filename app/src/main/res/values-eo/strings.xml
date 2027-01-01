@@ -187,6 +187,8 @@
     <string name="theme_dark">Dawk</string>
     <string name="theme_light">Wight</string>
     <string name="theme_system">Fowwow System</string>
+    <string name="dynamic_player_theme_title">Dynamic Player Theme</string>
+    <string name="dynamic_player_theme_description">Colors the player based on the current song\'s album cover</string>
     <string name="change_download_location">Change Downwoad Wocation</string>
     <string name="current_location">Cuwwent wocation : %1$s</string>
     <string name="internal">Intewnal</string>

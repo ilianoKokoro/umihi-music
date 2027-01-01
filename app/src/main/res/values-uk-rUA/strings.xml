@@ -187,6 +187,8 @@
     <string name="theme_dark">Темна</string>
     <string name="theme_light">Світла</string>
     <string name="theme_system">Слідувати за системою</string>
+    <string name="dynamic_player_theme_title">Динамічна тема для плеєра</string>
+    <string name="dynamic_player_theme_description">Фарбує гравця на основі обкладинки альбому поточної пісні</string>
     <string name="change_download_location">Змінити розташування для завантажень</string>
     <string name="current_location">Current location : %1$s</string>
     <string name="internal">Внутрішній</string>

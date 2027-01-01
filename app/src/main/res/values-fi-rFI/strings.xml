@@ -187,6 +187,8 @@
     <string name="theme_dark">Tumma</string>
     <string name="theme_light">Vaalea</string>
     <string name="theme_system">Seuraa Järjestelmää</string>
+    <string name="dynamic_player_theme_title">Dynaamisen Pelaajan Teema</string>
+    <string name="dynamic_player_theme_description">Värittää soittimen nykyisen kappaleen albumin kanteen perusteella</string>
     <string name="change_download_location">Muuta Latauspaikkaa</string>
     <string name="current_location">Nykyinen sijainti : %1$s</string>
     <string name="internal">Sisäinen</string>

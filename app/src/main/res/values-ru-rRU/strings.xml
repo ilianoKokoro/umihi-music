@@ -187,6 +187,8 @@
     <string name="theme_dark">Темная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_system">Следовать системе</string>
+    <string name="dynamic_player_theme_title">Динамическая тема игрока</string>
+    <string name="dynamic_player_theme_description">Цвета плеера на основе обложки текущего альбома</string>
     <string name="change_download_location">Изменить местоположение загрузки</string>
     <string name="current_location">Текущее местоположение: %1$s</string>
     <string name="internal">Внутреннее</string>
