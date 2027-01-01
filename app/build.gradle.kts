@@ -178,7 +178,7 @@ androidComponents {
 
 
 dependencies {
-    implementation(project(":core"))
+    implementation(project(":youtube"))
     implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.activity.compose)

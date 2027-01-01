@@ -1,6 +1,6 @@
-package ca.ilianokokoro.umihi.music.core.models
+package ca.ilianokokoro.umihi.music.youtube.models
 
-data class CoreTrack(
+data class YoutubeTrack(
     val youtubeId: String,
     val title: String,
     val artists: String,

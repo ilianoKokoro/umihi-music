@@ -1,11 +1,11 @@
-package ca.ilianokokoro.umihi.music.core.parsing.parser
+package ca.ilianokokoro.umihi.music.youtube.parsing.parser
 
-import ca.ilianokokoro.umihi.music.core.models.CoreTrack
-import ca.ilianokokoro.umihi.music.core.parsing.SongInfoType
-import ca.ilianokokoro.umihi.music.core.parsing.getBestThumbnailUrl
-import ca.ilianokokoro.umihi.music.core.parsing.getSongInfo
-import ca.ilianokokoro.umihi.music.core.parsing.safeArray
-import ca.ilianokokoro.umihi.music.core.parsing.safeObject
+import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
+import ca.ilianokokoro.umihi.music.youtube.parsing.SongInfoType
+import ca.ilianokokoro.umihi.music.youtube.parsing.getBestThumbnailUrl
+import ca.ilianokokoro.umihi.music.youtube.parsing.getSongInfo
+import ca.ilianokokoro.umihi.music.youtube.parsing.safeArray
+import ca.ilianokokoro.umihi.music.youtube.parsing.safeObject
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -17,11 +17,7 @@ import kotlinx.serialization.json.jsonPrimitive
 object SearchParser {
 
     fun parseAutocomplete(jsonString: String): List<String> {
-        val json = try {
-            Json.parseToJsonElement(jsonString)
-        } catch (_: Exception) {
-            return emptyList()
-        }
+        val json = Json.parseToJsonElement(jsonString)
 
         return json.safeObject()
             ?.get("contents")
@@ -53,12 +49,8 @@ object SearchParser {
             ?: emptyList()
     }
 
-    fun parseSearchResults(jsonString: String): List<CoreTrack> {
-        val json = try {
-            Json.parseToJsonElement(jsonString).jsonObject
-        } catch (_: Exception) {
-            return emptyList()
-        }
+    fun parseSearchResults(jsonString: String): List<YoutubeTrack> {
+        val json = Json.parseToJsonElement(jsonString).jsonObject
 
         val tabs = json["contents"]
             ?.safeObject()?.get("tabbedSearchResultsRenderer")
@@ -87,7 +79,7 @@ object SearchParser {
         return songRendererList.mapNotNull { parseTrack(it) }
     }
 
-    fun parseTrack(json: JsonElement): CoreTrack? {
+    fun parseTrack(json: JsonElement): YoutubeTrack? {
         val songContent = json.safeObject()?.get("musicResponsiveListItemRenderer")?.safeObject()
             ?: return null
 
@@ -136,7 +128,7 @@ object SearchParser {
             ?.safeObject()?.get("likeStatus")
             ?.jsonPrimitive?.contentOrNull == "LIKE"
 
-        return CoreTrack(
+        return YoutubeTrack(
             youtubeId = videoId,
             title = title,
             artists = artists,

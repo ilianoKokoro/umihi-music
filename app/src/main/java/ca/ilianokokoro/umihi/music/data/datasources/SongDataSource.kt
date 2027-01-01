@@ -1,6 +1,7 @@
 package ca.ilianokokoro.umihi.music.data.datasources
 
-import ca.ilianokokoro.umihi.music.core.YoutubeEngine
+import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
+import ca.ilianokokoro.umihi.music.youtube.models.SearchFilter
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeApiClient
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
 import ca.ilianokokoro.umihi.music.models.Song
@@ -47,20 +48,7 @@ class SongDataSource(
     }
 
     suspend fun search(query: String): List<Song> {
-        val tracks = youtubeEngine.search(query)
-        return tracks.map { track ->
-            Song(
-                youtubeId = track.youtubeId,
-                title = track.title,
-                artists = track.artists,
-                duration = track.duration,
-                thumbnailHref = track.thumbnailUrl ?: "",
-                isExplicit = track.isExplicit,
-                isLiked = track.isLiked,
-                isAvailable = track.isAvailable
-            ).apply {
-                setVideoId = track.setVideoId
-            }
-        }
+        val tracks = youtubeEngine.search(query, SearchFilter.SONGS)
+        return tracks.map(Song::fromYoutubeTrack)
     }
 }

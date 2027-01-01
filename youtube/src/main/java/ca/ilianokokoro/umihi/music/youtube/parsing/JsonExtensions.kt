@@ -1,4 +1,4 @@
-package ca.ilianokokoro.umihi.music.core.parsing
+package ca.ilianokokoro.umihi.music.youtube.parsing
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -22,7 +22,14 @@ internal fun JsonElement.safeArray(): JsonArray? =
         null
     }
 
-private val THUMBNAIL_KEYS = listOf("thumbnails", "thumbnail")
+private val THUMBNAIL_KEYS = listOf(
+    "musicThumbnailRenderer",
+    "croppedSquareThumbnailRenderer",
+    "thumbnailRenderer",
+    "thumbnail",
+    "thumbnails",
+    "foregroundThumbnail",
+)
 
 internal fun getBestThumbnailUrl(element: JsonElement?): String {
     when (element) {

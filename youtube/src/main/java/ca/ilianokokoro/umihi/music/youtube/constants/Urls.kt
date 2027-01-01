@@ -1,4 +1,4 @@
-package ca.ilianokokoro.umihi.music.core.constants
+package ca.ilianokokoro.umihi.music.youtube.constants
 
 object Urls {
 

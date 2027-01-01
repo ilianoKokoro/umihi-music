@@ -17,6 +17,7 @@ import androidx.room.PrimaryKey
 import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.helpers.FileHelper.sanitizeFilename
 import ca.ilianokokoro.umihi.music.core.helpers.UmihiHelper
+import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import kotlinx.serialization.Serializable
 import java.io.File
 import kotlin.uuid.Uuid
@@ -159,6 +160,20 @@ data class Song(
             return Song(youtubeId = url.removePrefix(Constants.YoutubeApi.YOUTUBE_URL_PREFIX))
         }
 
+        fun fromYoutubeTrack(track: YoutubeTrack): Song {
+            return Song(
+                youtubeId = track.youtubeId,
+                title = track.title,
+                artists = track.artists,
+                duration = track.duration,
+                thumbnailHref = track.thumbnailUrl.orEmpty(),
+                isExplicit = track.isExplicit,
+                isLiked = track.isLiked,
+                isAvailable = track.isAvailable,
+            ).apply {
+                setVideoId = track.setVideoId
+            }
+        }
     }
 
 }

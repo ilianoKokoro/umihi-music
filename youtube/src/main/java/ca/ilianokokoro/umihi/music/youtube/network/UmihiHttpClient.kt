@@ -1,7 +1,7 @@
-package ca.ilianokokoro.umihi.music.core.network
+package ca.ilianokokoro.umihi.music.youtube.network
 
-import ca.ilianokokoro.umihi.music.core.constants.Urls
-import ca.ilianokokoro.umihi.music.core.constants.UserAgents
+import ca.ilianokokoro.umihi.music.youtube.constants.Urls
+import ca.ilianokokoro.umihi.music.youtube.constants.UserAgents
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
@@ -11,6 +11,8 @@ import io.ktor.client.request.header
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
+import java.time.Instant
+import java.time.ZoneId
 import kotlin.time.Duration.Companion.seconds
 
 object UmihiHttpClient {
@@ -45,11 +47,22 @@ object UmihiHttpClient {
                 socketTimeoutMillis = 30_000
             }
             defaultRequest {
+                val now = Instant.now()
+                val zone = ZoneId.systemDefault()
+                val nowMillis = now.toEpochMilli()
+                val utcOffsetMinutes = zone.rules.getOffset(now).totalSeconds / 60
+
                 header("User-Agent", UserAgents.DEFAULT_WEB)
                 header("X-YouTube-Client-Name", "67")
                 header("X-YouTube-Client-Version", "1.20261018.16.00")
                 header("Origin", Urls.ORIGIN)
                 header("Referer", "${Urls.ORIGIN}/")
+                header("X-Goog-Api-Format-Version", "1")
+                header("X-Origin", Urls.ORIGIN)
+                header("X-Goog-Event-Time", nowMillis.toString())
+                header("X-Goog-Request-Time", nowMillis.toString())
+                header("X-YouTube-Utc-Offset", utcOffsetMinutes.toString())
+                header("X-YouTube-Time-Zone", zone.id)
             }
         }
     }

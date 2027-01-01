@@ -1,8 +1,8 @@
-package ca.ilianokokoro.umihi.music.core
+package ca.ilianokokoro.umihi.music.youtube
 
-import ca.ilianokokoro.umihi.music.core.models.CoreTrack
-import ca.ilianokokoro.umihi.music.core.models.SearchFilter
-import ca.ilianokokoro.umihi.music.core.repository.SearchRepository
+import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
+import ca.ilianokokoro.umihi.music.youtube.models.SearchFilter
+import ca.ilianokokoro.umihi.music.youtube.repository.SearchRepository
 
 class YoutubeEngine internal constructor(
     private val searchRepository: SearchRepository,
@@ -11,7 +11,7 @@ class YoutubeEngine internal constructor(
     suspend fun search(
         query: String,
         filter: SearchFilter? = null,
-    ): List<CoreTrack> {
+    ): List<YoutubeTrack> {
         return searchRepository.search(query, filter)
     }
 
