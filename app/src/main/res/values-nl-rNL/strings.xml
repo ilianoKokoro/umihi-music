@@ -187,8 +187,8 @@
     <string name="theme_dark">Donker</string>
     <string name="theme_light">Licht</string>
     <string name="theme_system">Volg systeem</string>
-    <string name="dynamic_player_theme_title">Dynamic Player Theme</string>
-    <string name="dynamic_player_theme_description">Colors the player based on the current song\'s album cover</string>
+    <string name="dynamic_player_theme_title">Dynamische Speler Thema</string>
+    <string name="dynamic_player_theme_description">De speler wordt gekleurd op basis van de albumhoes van het huidige nummer</string>
     <string name="change_download_location">Downloadlocatie wijzigen</string>
     <string name="current_location">Huidige locatie: %1$s</string>
     <string name="internal">Intern</string>
