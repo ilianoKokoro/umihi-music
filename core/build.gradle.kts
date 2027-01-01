@@ -1,0 +1,18 @@
+import org.jetbrains.kotlin.gradle.dsl.kotlinExtension
+
+plugins {
+    alias(libs.plugins.jetbrains.kotlin.jvm)
+}
+
+kotlinExtension.jvmToolchain {
+    languageVersion.set(JavaLanguageVersion.of(21))
+}
+
+dependencies {
+    implementation(libs.kotlinx.serialization.json)
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.okhttp)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.serialization.kotlinx.json)
+}
+

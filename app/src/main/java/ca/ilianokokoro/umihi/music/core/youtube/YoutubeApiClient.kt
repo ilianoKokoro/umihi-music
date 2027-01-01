@@ -409,22 +409,7 @@ object YoutubeApiClient {
         )
     }
 
-    suspend fun searchAutoComplete(query: String): String {
-        return requestWithContext(
-            url = Constants.YoutubeApi.SearchAutocomplete.URL,
-            idName = "input",
-            id = query
-        )
-    }
 
-
-    suspend fun search(query: String): String {
-        return requestWithContext(
-            url = Constants.YoutubeApi.Search.URL,
-            idName = "query",
-            id = query
-        )
-    }
 
     private suspend fun requestWithBody(
         url: String,

@@ -178,6 +178,7 @@ androidComponents {
 
 
 dependencies {
+    implementation(project(":core"))
     implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.activity.compose)
