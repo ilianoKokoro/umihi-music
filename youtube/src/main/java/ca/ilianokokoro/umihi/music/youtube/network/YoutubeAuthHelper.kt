@@ -1,34 +1,35 @@
-package ca.ilianokokoro.umihi.music.core.youtube
+package ca.ilianokokoro.umihi.music.youtube.network
 
-import ca.ilianokokoro.umihi.music.core.Constants
-import ca.ilianokokoro.umihi.music.models.UmihiSettings
+import ca.ilianokokoro.umihi.music.youtube.constants.Clients
+import ca.ilianokokoro.umihi.music.youtube.models.YoutubeAuth
+import io.ktor.http.Url
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import okhttp3.HttpUrl
-import okhttp3.Request
 import okio.ByteString.Companion.encodeUtf8
 import kotlin.time.Clock
 
 object YoutubeAuthHelper {
 
     fun buildContextBody(
-        idName: String?,
-        id: String?,
-        settings: UmihiSettings?,
+        idName: String? = null,
+        id: String? = null,
+        auth: YoutubeAuth? = null,
         client: JsonObject? = null,
         visitorData: String? = null,
+        builder: JsonObjectBuilder.() -> Unit = {},
     ): JsonObject {
-        val clientToUse = client ?: Constants.YoutubeApi.Client.WEB_REMIX
+        val clientToUse = client ?: Clients.WEB_REMIX
 
         return buildJsonObject {
             val user = buildJsonObject {
                 put("lockedSafetyMode", JsonPrimitive(false))
 
-                settings?.dataSyncId?.let {
+                auth?.dataSyncId?.let {
                     put("onBehalfOfUser", JsonPrimitive(it))
                 }
             }
@@ -46,39 +47,27 @@ object YoutubeAuthHelper {
 
             if (idName != null) {
                 put(idName, JsonPrimitive(id))
-
-                if (idName == "query") {
-                    put("params", JsonPrimitive(Constants.YoutubeApi.Search.FILTER))
-                }
             }
+
+            builder()
         }
     }
 
-    fun Request.Builder.applyHeaders(
-        url: HttpUrl,
-        settings: UmihiSettings?,
-        visitorData: String? = null,
-        client: JsonObject? = null,
-    ) = apply {
-        getHeaders(url, settings, visitorData, client).forEach { (name, value) ->
-            addHeader(name, value)
-        }
-    }
-
-    private fun getHeaders(
-        url: HttpUrl,
-        settings: UmihiSettings? = null,
+    fun buildHeaders(
+        url: String,
+        auth: YoutubeAuth? = null,
         visitorData: String? = null,
         client: JsonObject? = null,
     ): Map<String, String> {
-        val origin = "${url.scheme}://${url.host}"
+        val parsedUrl = Url(url)
+        val origin = "${parsedUrl.protocol.name}://${parsedUrl.host}"
 
-        val clientToUse = client ?: Constants.YoutubeApi.Client.WEB_REMIX
+        val clientToUse = client ?: Clients.WEB_REMIX
 
         val now = Clock.System.now()
         val nowMs = now.toEpochMilliseconds()
-        val tz = TimeZoneContext.System.currentTimeZone()
-        val utcOffsetMinutes = tz.offsetAt(now).totalSeconds / 60
+        val timeZone = TimeZoneContext.System.currentTimeZone()
+        val utcOffsetMinutes = timeZone.offsetAt(now).totalSeconds / 60
 
         val headers = mutableMapOf(
             "Content-Type" to "application/json; charset=utf-8",
@@ -89,7 +78,7 @@ object YoutubeAuthHelper {
             "X-Goog-Event-Time" to nowMs.toString(),
             "X-Goog-Request-Time" to nowMs.toString(),
             "X-YouTube-Utc-Offset" to utcOffsetMinutes.toString(),
-            "X-YouTube-Time-Zone" to tz.id
+            "X-YouTube-Time-Zone" to timeZone.id
         )
 
         clientToUse["clientVersion"]
@@ -117,11 +106,10 @@ object YoutubeAuthHelper {
             headers["X-Goog-Visitor-Id"] = it
         }
 
+        auth?.let {
+            headers["Cookie"] = it.cookies
 
-        settings?.cookies?.let {
-            headers["Cookie"] = it.toRawCookie()
-
-            val cookieMap = it.data
+            val cookieMap = it.cookieMap
             val sapisidCookie = cookieMap["SAPISID"] ?: cookieMap["__Secure-3PAPISID"]
 
             if (sapisidCookie != null) {

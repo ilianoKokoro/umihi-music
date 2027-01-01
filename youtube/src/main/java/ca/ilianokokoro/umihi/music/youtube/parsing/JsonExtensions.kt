@@ -49,6 +49,10 @@ internal fun getBestThumbnailUrl(element: JsonElement?): String {
     return ""
 }
 
+internal fun JsonObject.getClientName(): String {
+    return this["clientName"]?.jsonPrimitive?.contentOrNull ?: ""
+}
+
 internal enum class SongInfoType(val index: Int) {
     TITLE(0),
     ARTISTS(1)

@@ -1,7 +1,7 @@
 package ca.ilianokokoro.umihi.music.core.youtube
 
 import ca.ilianokokoro.umihi.music.core.UmihiHttpClient
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeAuthHelper.applyHeaders
+import ca.ilianokokoro.umihi.music.youtube.network.YoutubeAuthHelper
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -22,7 +22,10 @@ internal class YoutubeExtractor : Downloader() {
         val requestBuilder = okhttp3.Request.Builder()
             .url(url)
             .method(request.httpMethod(), requestBody)
-            .applyHeaders(url = url, settings = null)
+
+        YoutubeAuthHelper.buildHeaders(url.toString(), auth = null).forEach { (name, value) ->
+            requestBuilder.addHeader(name, value)
+        }
 
         val cookieHeader = getCookies()
         if (cookieHeader.isNotBlank()) {

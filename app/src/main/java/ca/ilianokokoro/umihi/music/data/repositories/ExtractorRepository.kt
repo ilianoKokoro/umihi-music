@@ -3,7 +3,6 @@ package ca.ilianokokoro.umihi.music.data.repositories
 import android.content.Context
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printd
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor.isYoutubeUrlValid
 import ca.ilianokokoro.umihi.music.core.youtube.streams.StreamExtractor
 import ca.ilianokokoro.umihi.music.core.youtube.streams.extractors.InnertubeXExtractor
 import ca.ilianokokoro.umihi.music.core.youtube.streams.extractors.NewPipeExtractor
@@ -11,6 +10,7 @@ import ca.ilianokokoro.umihi.music.core.youtube.streams.extractors.UmihiExtracto
 import ca.ilianokokoro.umihi.music.data.database.AppDatabase
 import ca.ilianokokoro.umihi.music.models.Song
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
+import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -46,7 +46,7 @@ class ExtractorRepository {
                     return@withLock savedSong.audioFilePath
                 }
 
-                if (savedSong.streamUrl != null && isYoutubeUrlValid(savedSong.streamUrl)) {
+                if (savedSong.streamUrl != null && YoutubeEngine.default.isYoutubeUrlValid(savedSong.streamUrl)) {
                     printd("[${song.youtubeId}] Got url from saved")
                     return@withLock savedSong.streamUrl
                 }

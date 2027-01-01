@@ -1,23 +1,17 @@
 package ca.ilianokokoro.umihi.music.data.datasources
 
-import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
-import ca.ilianokokoro.umihi.music.youtube.models.SearchFilter
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeApiClient
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
 import ca.ilianokokoro.umihi.music.models.Song
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
+import ca.ilianokokoro.umihi.music.models.toYoutubeAuth
 import ca.ilianokokoro.umihi.music.models.youtube.MixPage
+import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
+import ca.ilianokokoro.umihi.music.youtube.models.SearchFilter
 
 class SongDataSource(
     private val youtubeEngine: YoutubeEngine = YoutubeEngine.default,
 ) {
     suspend fun getSongInfo(songId: String): Song {
-        return YoutubeDataExtractor.extractSongInfo(
-            YoutubeApiClient.getPlayerInfo(
-                songId,
-                //  fields = Constants.YoutubeApi.PlayerInfo.Fields.SONG_INFO
-            )
-        )
+        return Song.fromYoutubeTrack(youtubeEngine.getSongInfo(songId))
     }
 
     suspend fun getMix(
@@ -25,12 +19,14 @@ class SongDataSource(
         videoId: String? = null,
         playlistId: String? = null,
     ): MixPage {
-        return YoutubeDataExtractor.extractMixPage(
-            YoutubeApiClient.getMix(
-                settings = settings,
-                videoId = videoId,
-                playlistId = playlistId
-            )
+        val page = youtubeEngine.getMix(
+            auth = settings.toYoutubeAuth(),
+            videoId = videoId,
+            playlistId = playlistId
+        )
+        return MixPage(
+            songs = page.songs.map(Song::fromYoutubeTrack),
+            continuation = page.continuation
         )
     }
 
@@ -38,8 +34,13 @@ class SongDataSource(
         continuation: String,
         settings: UmihiSettings
     ): MixPage {
-        return YoutubeDataExtractor.extractMixPage(
-            YoutubeApiClient.getMixContinuation(continuation, settings)
+        val page = youtubeEngine.getMixContinuation(
+            continuation = continuation,
+            auth = settings.toYoutubeAuth()
+        )
+        return MixPage(
+            songs = page.songs.map(Song::fromYoutubeTrack),
+            continuation = page.continuation
         )
     }
 

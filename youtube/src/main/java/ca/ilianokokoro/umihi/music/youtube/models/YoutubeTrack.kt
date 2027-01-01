@@ -7,7 +7,7 @@ data class YoutubeTrack(
     val duration: String = "",
     val thumbnailUrl: String? = null,
     val isExplicit: Boolean = false,
-    val isLiked: Boolean = false,
+    val isLiked: Boolean? = null,
     val isAvailable: Boolean = true,
     val setVideoId: String? = null,
 )

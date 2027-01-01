@@ -1,14 +1,14 @@
 package ca.ilianokokoro.umihi.music.core.youtube.streams.extractors
 
-import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper
 import ca.ilianokokoro.umihi.music.core.helpers.UmihiHelper.safeArray
 import ca.ilianokokoro.umihi.music.core.helpers.UmihiHelper.safeObject
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeApiClient
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
 import ca.ilianokokoro.umihi.music.core.youtube.streams.StreamExtractor
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
 import ca.ilianokokoro.umihi.music.extensions.getClientName
+import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
+import ca.ilianokokoro.umihi.music.youtube.constants.Clients
+import ca.ilianokokoro.umihi.music.youtube.network.YoutubeApiClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -26,7 +26,7 @@ class UmihiExtractor : StreamExtractor {
 
     private var visitorData: String? = null
 
-    private val fallBackOrder = listOf(Constants.YoutubeApi.Client.VISION_OS)
+    private val fallBackOrder = listOf(Clients.VISION_OS)
 
     override suspend fun getStreamFromId(
         id: String,
@@ -118,7 +118,7 @@ class UmihiExtractor : StreamExtractor {
             throw Exception("($status) $reason")
         }
 
-        if (!YoutubeDataExtractor.isYoutubeUrlValid(directUrl)) {
+        if (!YoutubeEngine.default.isYoutubeUrlValid(directUrl)) {
             throw Exception("($status) Url was invalid")
         }
 

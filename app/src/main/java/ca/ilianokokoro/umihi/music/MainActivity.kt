@@ -29,8 +29,9 @@ import ca.ilianokokoro.umihi.music.core.DiagnosticLog
 import ca.ilianokokoro.umihi.music.core.helpers.DownloadRecoveryHelper
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
 import ca.ilianokokoro.umihi.music.core.managers.VersionManager
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
 import ca.ilianokokoro.umihi.music.core.youtube.YoutubeExtractor
+import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
+import ca.ilianokokoro.umihi.music.youtube.constants.Urls
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.data.repositories.SongRepository
 import ca.ilianokokoro.umihi.music.models.enums.isDark
@@ -164,12 +165,12 @@ class MainActivity : ComponentActivity() {
         val text = intent.getStringExtra(Intent.EXTRA_TEXT) ?: return
 
         val urlRegex = Regex(
-            Constants.YoutubeApi.URL_REGEX
+            Urls.URL_REGEX
         )
 
         val url = urlRegex.find(text)?.value ?: return
 
-        val videoId = YoutubeDataExtractor.extractYouTubeVideoId(url) ?: return
+        val videoId = YoutubeEngine.default.extractVideoId(url) ?: return
 
         playVideoFromId(videoId)
     }
@@ -180,7 +181,7 @@ class MainActivity : ComponentActivity() {
         }
         val data: Uri = intent.data ?: return
 
-        val videoId = YoutubeDataExtractor.extractYouTubeVideoId(data.toString()) ?: return
+        val videoId = YoutubeEngine.default.extractVideoId(data.toString()) ?: return
         playVideoFromId(videoId)
     }
 

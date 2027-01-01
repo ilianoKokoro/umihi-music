@@ -15,7 +15,6 @@ import okhttp3.Request
 import java.io.File
 import java.util.Locale
 import kotlin.math.floor
-import kotlin.random.Random
 
 
 object UmihiHelper {
@@ -89,14 +88,6 @@ object UmihiHelper {
         return "${value}x"
     }
 
-    fun Float.formatDecimal(): String {
-        return if (this == this.toLong().toFloat()) {
-            this.toLong().toString()
-        } else {
-            String.format(Locale.ROOT, "%.2f", this).trimEnd('0').trimEnd('.')
-        }
-    }
-
     fun Float.formatPercent(): String {
         return "${floor(this * 100).toInt()}%"
     }
@@ -117,22 +108,4 @@ object UmihiHelper {
         } catch (_: Exception) {
             null
         }
-
-
-    object Cpn {
-        private const val CPN_CHARS =
-            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
-        private const val CPN_LENGTH = 16
-
-        fun generate(): String = buildString {
-            repeat(CPN_LENGTH) {
-                append(
-                    CPN_CHARS[Random.nextInt(
-                        CPN_CHARS.length
-                    )]
-                )
-            }
-        }
-
-    }
 }

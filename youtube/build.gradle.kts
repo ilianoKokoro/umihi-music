@@ -9,7 +9,16 @@ kotlinExtension.jvmToolchain {
 }
 
 dependencies {
+    // Serialization
     implementation(libs.kotlinx.serialization.json)
+
+    // Kotlin DateTime
+    implementation(libs.kotlinx.datetime)
+
+    // IO lib
+    implementation(libs.okio)
+
+    // Ktor
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.ktor.client.content.negotiation)

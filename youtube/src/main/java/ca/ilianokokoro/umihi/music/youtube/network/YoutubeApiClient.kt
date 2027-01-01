@@ -1,12 +1,9 @@
-package ca.ilianokokoro.umihi.music.core.youtube
+package ca.ilianokokoro.umihi.music.youtube.network
 
-import ca.ilianokokoro.umihi.music.core.Constants
-import ca.ilianokokoro.umihi.music.core.UmihiHttpClient
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeAuthHelper.applyHeaders
-import ca.ilianokokoro.umihi.music.models.PlaylistInfo
-import ca.ilianokokoro.umihi.music.models.Song
-import ca.ilianokokoro.umihi.music.models.UmihiSettings
-import ca.ilianokokoro.umihi.music.models.enums.Privacy
+import ca.ilianokokoro.umihi.music.youtube.constants.Urls
+import ca.ilianokokoro.umihi.music.youtube.models.YoutubeAuth
+import ca.ilianokokoro.umihi.music.youtube.models.YoutubePrivacy
+import io.ktor.http.URLBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
@@ -14,50 +11,40 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import okhttp3.HttpUrl.Companion.toHttpUrl
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.Request
-import okhttp3.RequestBody.Companion.toRequestBody
-import java.io.IOException
 
 object YoutubeApiClient {
-    suspend fun browse(browseId: String, settings: UmihiSettings, fields: String? = null): String {
+    suspend fun browse(browseId: String, auth: YoutubeAuth, fields: String? = null): String {
         return requestWithContext(
-            url = Constants.YoutubeApi.Browse.URL,
+            url = Urls.Innertube.BROWSE,
             idName = "browseId",
             id = browseId,
-            settings = settings,
+            auth = auth,
             fields = fields,
         )
     }
 
     suspend fun requestContinuation(
         continuationToken: String,
-        settings: UmihiSettings,
+        auth: YoutubeAuth,
         fields: String? = null,
     ): String {
         return requestWithContext(
-            url = Constants.YoutubeApi.Browse.URL,
+            url = Urls.Innertube.BROWSE,
             idName = "continuation",
             id = continuationToken,
-            settings = settings,
+            auth = auth,
             fields = fields,
         )
     }
 
-
     suspend fun createPlaylist(
         title: String,
         description: String,
-        privacy: Privacy,
-        songs: List<Song> = listOf(),
-        settings: UmihiSettings
+        privacy: YoutubePrivacy,
+        videoIds: List<String> = emptyList(),
+        auth: YoutubeAuth,
     ): String {
-        val baseBody = YoutubeAuthHelper.buildContextBody(
-            idName = null,
-            id = null,
-            settings = settings
-        )
+        val baseBody = YoutubeAuthHelper.buildContextBody(auth = auth)
 
         val body = buildJsonObject {
             baseBody.forEach { (key, value) ->
@@ -71,60 +58,51 @@ object YoutubeApiClient {
             put(
                 "videoIds",
                 buildJsonArray {
-                    songs.forEach { add(it.youtubeId) }
+                    videoIds.forEach { add(it) }
                 }
             )
         }
 
         return requestWithBody(
-            url = Constants.YoutubeApi.Create.URL,
+            url = Urls.Innertube.Playlist.CREATE,
             body = body,
-            settings = settings
+            auth = auth
         )
     }
 
     suspend fun deletePlaylist(
-        playlist: PlaylistInfo,
-        settings: UmihiSettings
+        playlistId: String,
+        auth: YoutubeAuth
     ): String {
-        val baseBody = YoutubeAuthHelper.buildContextBody(
-            idName = null,
-            id = null,
-            settings = settings
-        )
+        val baseBody = YoutubeAuthHelper.buildContextBody(auth = auth)
 
-        val playlistId = playlist.id.removePrefix("VL")
+        val strippedPlaylistId = playlistId.removePrefix("VL")
 
         val body = buildJsonObject {
             baseBody.forEach { (key, value) ->
                 put(key, value)
             }
 
-            put("playlistId", playlistId)
+            put("playlistId", strippedPlaylistId)
         }
 
-
         return requestWithBody(
-            url = Constants.YoutubeApi.Delete.URL,
+            url = Urls.Innertube.Playlist.DELETE,
             body = body,
-            settings = settings
+            auth = auth
         )
     }
 
     suspend fun editPlaylist(
         playlistId: String,
-        settings: UmihiSettings,
+        auth: YoutubeAuth,
         title: String? = null,
         description: String? = null,
-        privacy: Privacy? = null,
+        privacy: YoutubePrivacy? = null,
         videoIdsToAdd: List<String>? = null,
         videosToRemove: List<Pair<String, String?>>? = null,
     ): String {
-        val baseBody = YoutubeAuthHelper.buildContextBody(
-            idName = null,
-            id = null,
-            settings = settings
-        )
+        val baseBody = YoutubeAuthHelper.buildContextBody(auth = auth)
 
         val strippedPlaylistId = playlistId.removePrefix("VL")
 
@@ -186,24 +164,24 @@ object YoutubeApiClient {
         }
 
         return requestWithBody(
-            url = Constants.YoutubeApi.Edit.URL,
+            url = Urls.Innertube.Playlist.EDIT,
             body = body,
-            settings = settings
+            auth = auth
         )
     }
 
     suspend fun getPlayerInfo(
         videoId: String,
+        auth: YoutubeAuth? = null,
         client: JsonObject? = null,
         visitorData: String? = null,
-        settings: UmihiSettings? = null,
         fields: String? = null,
         includePlaybackContext: Boolean = false,
     ): String {
         val baseBody = YoutubeAuthHelper.buildContextBody(
             idName = "videoId",
             id = videoId,
-            settings = settings,
+            auth = auth,
             client = client,
             visitorData = visitorData,
         )
@@ -228,18 +206,17 @@ object YoutubeApiClient {
         }
 
         return requestWithBody(
-            url = Constants.YoutubeApi.PlayerInfo.URL,
+            url = Urls.Innertube.PLAYER,
             body = body,
-            settings = settings,
+            auth = auth,
             client = client,
             visitorData = visitorData,
             fields = fields,
         )
     }
 
-
     suspend fun getMix(
-        settings: UmihiSettings,
+        auth: YoutubeAuth,
         videoId: String? = null,
         playlistId: String? = null,
     ): String {
@@ -247,11 +224,7 @@ object YoutubeApiClient {
             "A videoId or a playlistId is required to start a mix"
         }
 
-        val baseBody = YoutubeAuthHelper.buildContextBody(
-            idName = null,
-            id = null,
-            settings = settings
-        )
+        val baseBody = YoutubeAuthHelper.buildContextBody(auth = auth)
 
         val body = buildJsonObject {
             baseBody.forEach { (key, value) ->
@@ -281,18 +254,14 @@ object YoutubeApiClient {
         }
 
         return requestWithBody(
-            url = Constants.YoutubeApi.Next.URL,
+            url = Urls.Innertube.NEXT,
             body = body,
-            settings = settings
+            auth = auth
         )
     }
 
-    suspend fun getMixContinuation(continuation: String, settings: UmihiSettings): String {
-        val baseBody = YoutubeAuthHelper.buildContextBody(
-            idName = null,
-            id = null,
-            settings = settings
-        )
+    suspend fun getMixContinuation(continuation: String, auth: YoutubeAuth): String {
+        val baseBody = YoutubeAuthHelper.buildContextBody(auth = auth)
 
         val body = buildJsonObject {
             baseBody.forEach { (key, value) ->
@@ -303,22 +272,18 @@ object YoutubeApiClient {
         }
 
         return requestWithBody(
-            url = Constants.YoutubeApi.Next.URL,
+            url = Urls.Innertube.NEXT,
             body = body,
-            settings = settings
+            auth = auth
         )
     }
 
     suspend fun setLike(
         videoId: String,
         liked: Boolean,
-        settings: UmihiSettings
+        auth: YoutubeAuth
     ): String {
-        val baseBody = YoutubeAuthHelper.buildContextBody(
-            idName = null,
-            id = null,
-            settings = settings
-        )
+        val baseBody = YoutubeAuthHelper.buildContextBody(auth = auth)
 
         val body = buildJsonObject {
             baseBody.forEach { (key, value) ->
@@ -334,29 +299,25 @@ object YoutubeApiClient {
         }
 
         val url = if (liked) {
-            Constants.YoutubeApi.Like.LIKE_URL
+            Urls.Innertube.Like.LIKE
         } else {
-            Constants.YoutubeApi.Like.REMOVE_LIKE_URL
+            Urls.Innertube.Like.UNLIKE
         }
 
         return requestWithBody(
             url = url,
             body = body,
-            settings = settings
+            auth = auth
         )
     }
 
     suspend fun removePlaylistFromLibrary(
-        playlist: PlaylistInfo,
-        settings: UmihiSettings
+        playlistId: String,
+        auth: YoutubeAuth
     ): String {
-        val baseBody = YoutubeAuthHelper.buildContextBody(
-            idName = null,
-            id = null,
-            settings = settings
-        )
+        val baseBody = YoutubeAuthHelper.buildContextBody(auth = auth)
 
-        val playlistId = playlist.id.removePrefix("VL")
+        val strippedPlaylistId = playlistId.removePrefix("VL")
 
         val body = buildJsonObject {
             baseBody.forEach { (key, value) ->
@@ -366,27 +327,23 @@ object YoutubeApiClient {
             put(
                 "target",
                 buildJsonObject {
-                    put("playlistId", playlistId)
+                    put("playlistId", strippedPlaylistId)
                 }
             )
         }
 
         return requestWithBody(
-            url = Constants.YoutubeApi.Like.REMOVE_LIKE_URL,
+            url = Urls.Innertube.Like.UNLIKE,
             body = body,
-            settings = settings
+            auth = auth
         )
     }
 
     suspend fun getAddToPlaylists(
         videoId: String,
-        settings: UmihiSettings
+        auth: YoutubeAuth
     ): String {
-        val baseBody = YoutubeAuthHelper.buildContextBody(
-            idName = null,
-            id = null,
-            settings = settings
-        )
+        val baseBody = YoutubeAuthHelper.buildContextBody(auth = auth)
 
         val body = buildJsonObject {
             baseBody.forEach { (key, value) ->
@@ -403,78 +360,60 @@ object YoutubeApiClient {
         }
 
         return requestWithBody(
-            url = Constants.YoutubeApi.GetAddToPlaylist.URL,
+            url = Urls.Innertube.Playlist.GET_ADD_TO,
             body = body,
-            settings = settings
+            auth = auth
         )
     }
 
-
-
     private suspend fun requestWithBody(
         url: String,
-        body: Any,
-        settings: UmihiSettings? = null,
+        body: JsonObject,
+        auth: YoutubeAuth? = null,
         client: JsonObject? = null,
         visitorData: String? = null,
         fields: String? = null,
     ): String = withContext(Dispatchers.IO) {
-        val mediaType = "application/json; charset=utf-8".toMediaType()
-
-        val requestBody = body
-            .toString()
-            .toRequestBody(mediaType)
-
-        val httpUrl = if (fields != null) {
-            url.toHttpUrl().newBuilder()
-                .addQueryParameter($$"$fields", fields)
-                .build()
+        val requestUrl = if (fields != null) {
+            URLBuilder(url)
+                .apply { parameters.append("fields", fields) }
+                .buildString()
         } else {
-            url.toHttpUrl()
+            url
         }
 
-        val request = Request.Builder()
-            .url(httpUrl)
-            .post(requestBody)
-            .applyHeaders(httpUrl, settings, visitorData, client)
-            .build()
-
-        UmihiHttpClient.client
-            .newCall(request)
-            .execute()
-            .use { response ->
-                if (!response.isSuccessful) {
-                    val bodyPreview = response.body.string().take(500)
-                    throw IOException(
-                        "HTTP ${response.code}: ${response.message} — body=$bodyPreview"
-                    )
-                }
-
-                response.body.string()
-            }
+        UmihiHttpClient.ktorClient
+            .postYoutubeJson(
+                urlString = requestUrl,
+                body = body,
+                auth = auth,
+                client = client,
+                visitorData = visitorData,
+            )
+            .bodyOrThrow()
     }
 
     private suspend fun requestWithContext(
         url: String,
         idName: String,
         id: String,
-        settings: UmihiSettings? = null,
+        auth: YoutubeAuth? = null,
         client: JsonObject? = null,
         visitorData: String? = null,
         fields: String? = null,
     ): String {
         val body = YoutubeAuthHelper.buildContextBody(
-            idName,
-            id,
-            settings,
-            client,
-            visitorData
+            idName = idName,
+            id = id,
+            auth = auth,
+            client = client,
+            visitorData = visitorData
         )
 
         return requestWithBody(
             url = url,
             body = body,
-            settings = settings,
+            auth = auth,
             client = client,
             visitorData = visitorData,
             fields = fields,

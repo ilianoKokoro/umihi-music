@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
 
 object Constants {
     const val BETA_SUFFIX = "-beta"
@@ -229,12 +227,6 @@ object Constants {
         const val MIX_LOAD_MORE_THRESHOLD = 10
         val SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
-        object Tracking {
-            const val WATCHTIME_INTERVAL_MS = 15_000L
-            const val WATCHTIME_ADVANCE_SEC = 20f
-            const val POSITION_TOLERANCE_SEC = 1.5f
-        }
-
         object Volume {
             const val MIN_PERCENT = 0
             const val MAX_PERCENT = 200
@@ -242,141 +234,5 @@ object Constants {
             const val BOOST_THRESHOLD = 100
             val PRESETS = listOf(0, 50, 100, 150, 200)
         }
-    }
-
-    object YoutubeApi {
-        const val URL_REGEX =
-            """https?://(www\.)?(youtube\.com|youtu\.be|music\.youtube\.com)/\S+"""
-        const val RETRY_COUNT = 3
-        const val ORIGIN = "https://music.youtube.com"
-        const val YOUTUBE_URL_PREFIX = "$ORIGIN/watch?v="
-        const val API_KEY = "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX30"
-        const val USER_AGENT =
-            "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36"
-
-        object Browse {
-            const val URL = "${ORIGIN}/youtubei/v1/browse?key=${API_KEY}&prettyPrint=false"
-            const val PLAYLIST_BROWSE_ID = "FEmusic_liked_playlists"
-
-            // Disabled as it was causing issues
-//            object Fields {
-//                const val PLAYLISTS =
-//                    "contents.singleColumnBrowseResultsRenderer.tabs," +
-//                    "contents.twoColumnBrowseResultsRenderer.tabs"
-//
-//                const val PLAYLISTS_CONTINUATION =
-//                    "continuationContents.gridContinuation," +
-//                    "continuationContents.musicLibraryContinuation"
-//
-//                const val SONGS =
-//                    "contents.twoColumnBrowseResultsRenderer" +
-//                        ".secondaryContents.sectionListRenderer.contents," +
-//                    "contents.singleColumnBrowseResultsRenderer" +
-//                        ".tabs.tabRenderer.content.sectionListRenderer.contents"
-//
-//                const val SONGS_CONTINUATION = "onResponseReceivedActions"
-//            }
-        }
-
-        object Client {
-            val WEB_REMIX = buildJsonObject {
-                put("clientName", JsonPrimitive("WEB_REMIX"))
-                put("clientVersion", JsonPrimitive("1.20261018.16.00"))
-                put("xClientName", JsonPrimitive("67"))
-                put("userAgent", JsonPrimitive(USER_AGENT))
-                put("platform", JsonPrimitive("DESKTOP"))
-            }
-
-            val VISION_OS = buildJsonObject {
-                put("clientName", JsonPrimitive("VISIONOS"))
-                put("clientVersion", JsonPrimitive("0.1"))
-                put("xClientName", JsonPrimitive("101"))
-                put(
-                    "userAgent",
-                    JsonPrimitive("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15")
-                )
-                put("osName", JsonPrimitive("visionOS"))
-                put("osVersion", JsonPrimitive("1.3.21O771"))
-                put("deviceMake", JsonPrimitive("Apple"))
-                put("deviceModel", JsonPrimitive("RealityDevice14,1"))
-                put("platform", JsonPrimitive("DESKTOP"))
-            }
-
-            val ANDROID = buildJsonObject {
-                put("clientName", JsonPrimitive("ANDROID"))
-                put("clientVersion", JsonPrimitive("20.10.38"))
-                put("androidSdkVersion", JsonPrimitive(34))
-                put("xClientName", JsonPrimitive("3"))
-                put(
-                    "userAgent",
-                    JsonPrimitive("com.google.android.youtube/20.10.38 (Linux; U; Android 14) gzip")
-                )
-            }
-
-            val TRACKING_FALLBACK_ORDER = listOf(
-                WEB_REMIX,
-                ANDROID,
-            )
-        }
-
-        object Create {
-            const val URL = "${ORIGIN}/youtubei/v1/playlist/create?key=${API_KEY}&prettyPrint=false"
-        }
-
-
-        object Delete {
-            const val URL = "${ORIGIN}/youtubei/v1/playlist/delete?key=${API_KEY}&prettyPrint=false"
-        }
-
-        object GetAddToPlaylist {
-            const val URL =
-                "${ORIGIN}/youtubei/v1/playlist/get_add_to_playlist?key=${API_KEY}&prettyPrint=false"
-        }
-
-        object Edit {
-            const val URL =
-                "${ORIGIN}/youtubei/v1/browse/edit_playlist?key=${API_KEY}&prettyPrint=false"
-        }
-
-        object PlayerInfo {
-            const val URL = "${ORIGIN}/youtubei/v1/player?prettyPrint=false"
-
-
-            // Disabled as it was causing issues
-            //            object Fields {
-//                const val SONG_INFO =
-//                    "videoDetails.videoId,videoDetails.title,videoDetails.author,videoDetails.lengthSeconds," +
-//                            "videoDetails.thumbnail.thumbnails,microformat.microformatDataRenderer.familySafe"
-//
-//                const val TRACKING =
-//                    "playbackTracking.videostatsPlaybackUrl.baseUrl," +
-//                            "playbackTracking.videostatsWatchtimeUrl.baseUrl"
-//
-//                const val STREAM =
-//                    "responseContext.visitorData,playabilityStatus.status,playabilityStatus.reason," +
-//                            "streamingData.adaptiveFormats.url,streamingData.adaptiveFormats.mimeType," +
-//                            "streamingData.adaptiveFormats.bitrate"
-//            }
-        }
-
-        object Like {
-            const val LIKE_URL = "${ORIGIN}/youtubei/v1/like/like?prettyPrint=false"
-            const val REMOVE_LIKE_URL = "${ORIGIN}/youtubei/v1/like/removelike?prettyPrint=false"
-        }
-
-        object Search {
-            const val URL = "${ORIGIN}/youtubei/v1/search?prettyPrint=false"
-            const val FILTER = "EgWKAQIIAWoSEAMQBBAQEAUQFRAKEAkQERAO"
-        }
-
-        object Next {
-            const val URL = "${ORIGIN}/youtubei/v1/next?key=${API_KEY}&prettyPrint=false"
-        }
-
-        object SearchAutocomplete {
-            const val URL =
-                "${ORIGIN}/youtubei/v1/music/get_search_suggestions?prettyPrint=false"
-        }
-
     }
 }

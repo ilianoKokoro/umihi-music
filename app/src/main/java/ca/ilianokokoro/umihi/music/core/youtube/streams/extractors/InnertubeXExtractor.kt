@@ -3,9 +3,9 @@ package ca.ilianokokoro.umihi.music.core.youtube.streams.extractors
 import ca.ilianokokoro.umihi.music.core.UmihiHttpClient
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printd
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor.isYoutubeUrlValid
 import ca.ilianokokoro.umihi.music.core.youtube.streams.StreamExtractor
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
+import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.cipher.PlayerConfigRepository
 import com.metrolist.innertubex.cipher.RemotePlayerConfigStore
@@ -184,7 +184,7 @@ class InnertubeXExtractor : StreamExtractor {
             hints = hints,
             audioQuality = AudioQuality.HIGH,
         ) ?: return null
-        return stream.audioUrl.takeIf { it.isNotBlank() && isYoutubeUrlValid(it) }
+        return stream.audioUrl.takeIf { it.isNotBlank() && YoutubeEngine.default.isYoutubeUrlValid(it) }
     }
 
     private fun syncAuthSession(settings: UmihiSettings?) {

@@ -20,10 +20,11 @@ import ca.ilianokokoro.umihi.music.R
 import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeApiClient
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.data.repositories.LyricsRepository
 import ca.ilianokokoro.umihi.music.models.Song
+import ca.ilianokokoro.umihi.music.models.toYoutubeAuth
+import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -151,10 +152,10 @@ class PlayerViewModel(application: Application) :
             _uiState.update { it.copy(isLiked = newLiked, isLiking = true) }
 
             try {
-                YoutubeApiClient.setLike(
-                    currentSong.youtubeId,
+                YoutubeEngine.default.setLike(
+                    videoId = currentSong.youtubeId,
                     liked = newLiked,
-                    settings
+                    auth = settings.toYoutubeAuth()
                 )
 
                 _uiState.update { state ->

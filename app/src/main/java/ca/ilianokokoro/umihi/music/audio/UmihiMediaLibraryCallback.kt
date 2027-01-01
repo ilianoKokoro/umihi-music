@@ -28,6 +28,7 @@ import ca.ilianokokoro.umihi.music.data.repositories.SongRepository
 import ca.ilianokokoro.umihi.music.models.Playlist
 import ca.ilianokokoro.umihi.music.models.PlaylistInfo
 import ca.ilianokokoro.umihi.music.models.Song
+import ca.ilianokokoro.umihi.music.youtube.constants.Urls
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -427,7 +428,7 @@ class UmihiMediaLibraryCallback(
         }
 
         return mediaItem.buildUpon()
-            .setUri("${Constants.YoutubeApi.YOUTUBE_URL_PREFIX}$mediaId")
+            .setUri("${Urls.WATCH_PREFIX}$mediaId")
             .build()
     }
 

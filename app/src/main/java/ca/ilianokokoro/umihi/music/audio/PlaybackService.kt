@@ -38,13 +38,14 @@ import ca.ilianokokoro.umihi.music.core.cache.ExoCache
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
 import ca.ilianokokoro.umihi.music.core.helpers.UmihiHelper
 import ca.ilianokokoro.umihi.music.core.managers.PlayerManager
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeStatsTracker
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository
 import ca.ilianokokoro.umihi.music.data.repositories.PlaylistRepository
 import ca.ilianokokoro.umihi.music.data.repositories.SongRepository
 import ca.ilianokokoro.umihi.music.extensions.cappedTo
 import ca.ilianokokoro.umihi.music.extensions.isAvailable
 import ca.ilianokokoro.umihi.music.models.PlaybackAudioInfo
+import ca.ilianokokoro.umihi.music.models.toYoutubeAuth
+import ca.ilianokokoro.umihi.music.youtube.YoutubeStatsTracker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -180,7 +181,12 @@ class PlaybackService : MediaLibraryService() {
                 val songId = mediaItem?.mediaId ?: return
                 serviceScope.launch {
                     val settings = datastoreRepository.getSettings()
-                    YoutubeStatsTracker.onPlaybackStarted(songId, settings)
+                    YoutubeStatsTracker.onPlaybackStarted(
+                        videoId = songId,
+                        auth = settings.toYoutubeAuth(),
+                        sendPlaybackData = settings.sendPlaybackData,
+                        positionProvider = PlayerManager::getPlaybackPosition
+                    )
                 }
             }
 

@@ -1,23 +1,21 @@
 package ca.ilianokokoro.umihi.music.data.datasources
 
-import ca.ilianokokoro.umihi.music.core.Constants
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeApiClient
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor
 import ca.ilianokokoro.umihi.music.models.AddToPlaylistOption
 import ca.ilianokokoro.umihi.music.models.Playlist
 import ca.ilianokokoro.umihi.music.models.PlaylistInfo
+import ca.ilianokokoro.umihi.music.models.Song
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
 import ca.ilianokokoro.umihi.music.models.enums.Privacy
+import ca.ilianokokoro.umihi.music.models.toYoutubeAuth
+import ca.ilianokokoro.umihi.music.models.enums.toYoutubePrivacy
+import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
 
-class PlaylistDataSource {
+class PlaylistDataSource(
+    private val youtubeEngine: YoutubeEngine = YoutubeEngine.default,
+) {
     suspend fun retrieveAll(settings: UmihiSettings): List<PlaylistInfo> {
-        return YoutubeDataExtractor.extractPlaylists(
-            YoutubeApiClient.browse(
-                Constants.YoutubeApi.Browse.PLAYLIST_BROWSE_ID,
-                settings,
-                //  fields = Constants.YoutubeApi.Browse.Fields.PLAYLISTS,
-            ), settings
-        )
+        return youtubeEngine.retrievePlaylists(settings.toYoutubeAuth())
+            .map(PlaylistInfo::fromYoutubePlaylist)
     }
 
     suspend fun retrieveOne(
@@ -26,13 +24,11 @@ class PlaylistDataSource {
         onProgress: (Int) -> Unit = {}
     ): Playlist {
         return playlist.copy(
-            songs = YoutubeDataExtractor.extractSongList(
-                YoutubeApiClient.browse(
-                    playlist.info.id,
-                    settings,
-                    //   fields = Constants.YoutubeApi.Browse.Fields.SONGS,
-                ), settings, onProgress
-            )
+            songs = youtubeEngine.retrievePlaylistSongs(
+                playlistId = playlist.info.id,
+                auth = settings.toYoutubeAuth(),
+                onProgress = onProgress
+            ).map(Song::fromYoutubeTrack)
         )
     }
 
@@ -42,24 +38,21 @@ class PlaylistDataSource {
         privacy: Privacy,
         settings: UmihiSettings
     ): PlaylistInfo? {
-
-        return YoutubeDataExtractor.extractCreatedPlaylist(
-            YoutubeApiClient.createPlaylist(
-                title,
-                description,
-                privacy,
-                settings = settings
-            )
-        )
+        return youtubeEngine.createPlaylist(
+            title = title,
+            description = description,
+            privacy = privacy.toYoutubePrivacy(),
+            auth = settings.toYoutubeAuth()
+        )?.let(PlaylistInfo::fromYoutubePlaylist)
     }
 
     suspend fun delete(
         playlist: PlaylistInfo,
         settings: UmihiSettings
     ) {
-        YoutubeApiClient.deletePlaylist(
-            playlist,
-            settings = settings
+        youtubeEngine.deletePlaylist(
+            playlistId = playlist.id,
+            auth = settings.toYoutubeAuth()
         )
     }
 
@@ -67,9 +60,9 @@ class PlaylistDataSource {
         playlist: PlaylistInfo,
         settings: UmihiSettings
     ) {
-        YoutubeApiClient.removePlaylistFromLibrary(
-            playlist,
-            settings = settings
+        youtubeEngine.removePlaylistFromLibrary(
+            playlistId = playlist.id,
+            auth = settings.toYoutubeAuth()
         )
     }
 
@@ -77,12 +70,10 @@ class PlaylistDataSource {
         videoId: String,
         settings: UmihiSettings
     ): List<AddToPlaylistOption> {
-        return YoutubeDataExtractor.extractAddToPlaylistOptions(
-            YoutubeApiClient.getAddToPlaylists(
-                videoId = videoId,
-                settings = settings
-            )
-        )
+        return youtubeEngine.getAddToPlaylistOptions(
+            videoId = videoId,
+            auth = settings.toYoutubeAuth()
+        ).map(AddToPlaylistOption::fromYoutubeOption)
     }
 
     suspend fun findSetVideoId(
@@ -90,12 +81,11 @@ class PlaylistDataSource {
         videoId: String,
         settings: UmihiSettings
     ): String {
-        val browseId = "VL${playlistId.removePrefix("VL")}"
-        val playlist = retrieveOne(Playlist(PlaylistInfo(id = browseId)), settings)
-        return playlist.songs
-            .firstOrNull { it.youtubeId == videoId }
-            ?.setVideoId
-            ?: throw IllegalStateException("Track not found in playlist $browseId")
+        return youtubeEngine.findSetVideoId(
+            playlistId = playlistId,
+            videoId = videoId,
+            auth = settings.toYoutubeAuth()
+        )
     }
 
     suspend fun edit(
@@ -107,12 +97,12 @@ class PlaylistDataSource {
         videoIdsToAdd: List<String>? = null,
         videosToRemove: List<Pair<String, String?>>? = null,
     ) {
-        YoutubeApiClient.editPlaylist(
+        youtubeEngine.editPlaylist(
             playlistId = playlistId,
-            settings = settings,
+            auth = settings.toYoutubeAuth(),
             title = title,
             description = description,
-            privacy = privacy,
+            privacy = privacy?.toYoutubePrivacy(),
             videoIdsToAdd = videoIdsToAdd,
             videosToRemove = videosToRemove,
         )

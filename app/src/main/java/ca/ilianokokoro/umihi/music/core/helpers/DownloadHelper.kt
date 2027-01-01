@@ -88,7 +88,7 @@ object DownloadHelper {
     suspend fun downloadAudio(
         context: Context,
         song: Song,
-        retries: Int = Constants.YoutubeApi.RETRY_COUNT
+        retries: Int = 3
     ): String? = withContext(Dispatchers.IO) {
         val userFolder = DatastoreRepository(context).getSettings().downloadLocation
 

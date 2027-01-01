@@ -7,6 +7,7 @@ import ca.ilianokokoro.umihi.music.R
 import ca.ilianokokoro.umihi.music.ui.icons.link
 import ca.ilianokokoro.umihi.music.ui.icons.lock
 import ca.ilianokokoro.umihi.music.ui.icons.public
+import ca.ilianokokoro.umihi.music.youtube.models.YoutubePrivacy
 
 @Immutable
 enum class Privacy(
@@ -32,4 +33,10 @@ enum class Privacy(
         labelRes = R.string.privacy_private,
         icon = lock
     );
+}
+
+fun Privacy.toYoutubePrivacy(): YoutubePrivacy = when (this) {
+    Privacy.PUBLIC -> YoutubePrivacy.PUBLIC
+    Privacy.UNLISTED -> YoutubePrivacy.UNLISTED
+    Privacy.PRIVATE -> YoutubePrivacy.PRIVATE
 }

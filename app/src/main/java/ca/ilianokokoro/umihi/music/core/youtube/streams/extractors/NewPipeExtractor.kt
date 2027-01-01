@@ -1,10 +1,10 @@
 package ca.ilianokokoro.umihi.music.core.youtube.streams.extractors
 
 import ca.ilianokokoro.umihi.music.core.helpers.LogHelper.printe
-import ca.ilianokokoro.umihi.music.core.youtube.YoutubeDataExtractor.isYoutubeUrlValid
 import ca.ilianokokoro.umihi.music.core.youtube.streams.StreamExtractor
 import ca.ilianokokoro.umihi.music.models.Song
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
+import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -36,7 +36,7 @@ class NewPipeExtractor : StreamExtractor {
                     ?: error("No valid audio streams found")
 
                 val url = bestAudioStream.content
-                if (!isYoutubeUrlValid(url)) {
+                if (!YoutubeEngine.default.isYoutubeUrlValid(url)) {
                     throw IOException("Invalid audio stream URL")
                 }
 

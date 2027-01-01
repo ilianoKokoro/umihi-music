@@ -17,6 +17,7 @@ import androidx.room.PrimaryKey
 import ca.ilianokokoro.umihi.music.core.Constants
 import ca.ilianokokoro.umihi.music.core.helpers.FileHelper.sanitizeFilename
 import ca.ilianokokoro.umihi.music.core.helpers.UmihiHelper
+import ca.ilianokokoro.umihi.music.youtube.constants.Urls
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import kotlinx.serialization.Serializable
 import java.io.File
@@ -88,7 +89,7 @@ data class Song(
 
 
     val youtubeUrl: String
-        get() = "${Constants.YoutubeApi.YOUTUBE_URL_PREFIX}${youtubeId}"
+        get() = "${Urls.WATCH_PREFIX}${youtubeId}"
     val downloaded: Boolean
         get() = audioFilePath != null && thumbnailPath != null
 
@@ -157,7 +158,7 @@ data class Song(
 
     companion object {
         fun createFromYoutubeUrl(url: String): Song {
-            return Song(youtubeId = url.removePrefix(Constants.YoutubeApi.YOUTUBE_URL_PREFIX))
+            return Song(youtubeId = url.removePrefix(Urls.WATCH_PREFIX))
         }
 
         fun fromYoutubeTrack(track: YoutubeTrack): Song {

@@ -5,6 +5,11 @@ object Urls {
     const val ORIGIN = "https://music.youtube.com"
     const val API_KEY = "AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX30"
     const val WATCH_PREFIX = "$ORIGIN/watch?v="
+    const val URL_REGEX = """https?://(www\.)?(youtube\.com|youtu\.be|music\.youtube\.com)/\S+"""
+
+    object Browse {
+        const val PLAYLIST_BROWSE_ID = "FEmusic_liked_playlists"
+    }
 
     object Innertube {
 

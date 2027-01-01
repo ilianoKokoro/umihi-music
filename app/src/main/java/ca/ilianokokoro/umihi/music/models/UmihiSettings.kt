@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import ca.ilianokokoro.umihi.music.data.repositories.DatastoreRepository.UpdateChannel
 import ca.ilianokokoro.umihi.music.models.enums.PlaylistDisplay
 import ca.ilianokokoro.umihi.music.models.enums.ThemeMode
+import ca.ilianokokoro.umihi.music.youtube.models.YoutubeAuth
 
 @Immutable
 data class UmihiSettings(
@@ -28,4 +29,9 @@ data class UmihiSettings(
 ) {
     val canTrack: Boolean get() = sendPlaybackData && !cookies.isEmpty()
 }
+
+fun UmihiSettings.toYoutubeAuth(): YoutubeAuth = YoutubeAuth(
+    cookies = cookies.toRawCookie(),
+    dataSyncId = dataSyncId,
+)
 
