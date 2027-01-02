@@ -49,7 +49,24 @@ internal fun getBestThumbnailUrl(element: JsonElement?): String {
     return ""
 }
 
-internal fun JsonObject.getClientName(): String {
+internal fun JsonElement?.runsText(): String? {
+    val runs = when (this) {
+        is JsonArray -> this
+        is JsonObject -> this["runs"]?.safeArray()
+        else -> null
+    } ?: return null
+
+    return runs
+        .mapNotNull { run ->
+            run.safeObject()
+                ?.get("text")
+                ?.jsonPrimitive
+                ?.contentOrNull
+        }
+        .joinToString("")
+}
+
+fun JsonObject.getClientName(): String {
     return this["clientName"]?.jsonPrimitive?.contentOrNull ?: ""
 }
 

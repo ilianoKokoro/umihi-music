@@ -6,27 +6,12 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
-import okhttp3.OkHttpClient
-import kotlin.time.Duration.Companion.seconds
 
 object UmihiHttpClient {
-
-    private val okHttpClient: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(15.seconds)
-            .readTimeout(30.seconds)
-            .writeTimeout(30.seconds)
-            .callTimeout(45.seconds)
-            .retryOnConnectionFailure(true)
-            .build()
-    }
 
     val ktorClient: HttpClient by lazy {
         HttpClient(OkHttp) {
             expectSuccess = true
-            engine {
-                preconfigured = okHttpClient
-            }
             install(ContentNegotiation) {
                 json(
                     Json {

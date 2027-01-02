@@ -3,6 +3,7 @@ package ca.ilianokokoro.umihi.music.youtube.parsing.parsers
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeMixPage
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.parsing.getBestThumbnailUrl
+import ca.ilianokokoro.umihi.music.youtube.parsing.runsText
 import ca.ilianokokoro.umihi.music.youtube.parsing.safeArray
 import ca.ilianokokoro.umihi.music.youtube.parsing.safeObject
 import kotlinx.serialization.json.Json
@@ -63,19 +64,9 @@ object MixParser {
 
             val videoId = renderer["videoId"]?.jsonPrimitive?.contentOrNull
                 ?: return@mapNotNull null
-            val title = renderer["title"]?.safeObject()
-                ?.get("runs")?.safeArray()
-                ?.mapNotNull { run ->
-                    run.safeObject()?.get("text")?.jsonPrimitive?.contentOrNull
-                }
-                ?.joinToString("")
-                .orEmpty()
-            val artists = renderer["longBylineText"]?.safeObject()
-                ?.get("runs")?.safeArray()
-                ?.mapNotNull { run ->
-                    run.safeObject()?.get("text")?.jsonPrimitive?.contentOrNull
-                }
-                ?.joinToString("")
+            val title = renderer["title"].runsText().orEmpty()
+            val artists = renderer["longBylineText"]
+                .runsText()
                 ?.substringBefore(" • ")
                 .orEmpty()
             val duration = renderer["lengthText"]?.safeObject()

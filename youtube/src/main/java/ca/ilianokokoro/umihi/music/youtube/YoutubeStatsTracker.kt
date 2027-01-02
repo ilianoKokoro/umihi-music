@@ -19,7 +19,6 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -59,6 +58,7 @@ object YoutubeStatsTracker {
         auth: YoutubeAuth,
         sendPlaybackData: Boolean,
         positionProvider: suspend () -> Pair<Float, Float>?,
+        playlistId: String? = null,
     ) {
         stopPlaybackTracking()
 
@@ -83,7 +83,7 @@ object YoutubeStatsTracker {
                     watchtimeUrl = trackingUrls.watchtimeUrl!!,
                     clientName = trackingUrls.clientName,
                     auth = auth,
-                    playlistId = null,
+                    playlistId = playlistId,
                     referrer = referrer,
                     positionProvider = positionProvider,
                 )
@@ -142,7 +142,7 @@ object YoutubeStatsTracker {
         val cpn = generateCpn()
 
         scope.launch {
-            sendInitPlayback(
+            sendTrackingRequest(
                 baseUrl = playbackUrl,
                 cpn = cpn,
                 clientName = clientName,
@@ -167,7 +167,7 @@ object YoutubeStatsTracker {
                         val st = lastReportedPosition.formatDecimal()
                         val et = posSec.formatDecimal()
 
-                        sendWatchtimeUpdate(
+                        sendTrackingRequest(
                             baseUrl = watchtimeUrl,
                             cpn = cpn,
                             clientName = clientName,
@@ -180,11 +180,13 @@ object YoutubeStatsTracker {
 
                         lastReportedPosition = posSec
                     } else {
-                        sendWatchtimeComplete(
+                        val durationStr = durSec.formatDecimal()
+                        sendTrackingRequest(
                             baseUrl = watchtimeUrl,
                             cpn = cpn,
                             clientName = clientName,
-                            durationSeconds = durSec,
+                            st = durationStr,
+                            et = durationStr,
                             auth = auth,
                             playlistId = playlistId,
                             referrer = referrer,
@@ -229,92 +231,42 @@ object YoutubeStatsTracker {
         }
     }
 
-    private suspend fun sendInitPlayback(
+    private suspend fun sendTrackingRequest(
         baseUrl: String,
         cpn: String,
         clientName: String,
         auth: YoutubeAuth,
         playlistId: String? = null,
         referrer: String? = null,
+        st: String? = null,
+        et: String? = null,
     ): Int? {
         if (auth.cookies.isBlank()) {
             return null
         }
 
-        return withContext(Dispatchers.IO) {
-            val url = buildUrl(
-                baseUrl = baseUrl,
-                cpn = cpn,
-                clientName = clientName,
-                playlistId = playlistId,
-                referrer = referrer,
-            ) ?: return@withContext null
-
-            executeRequest(url, auth)
-        }
-    }
-
-    private suspend fun sendWatchtimeUpdate(
-        baseUrl: String,
-        cpn: String,
-        clientName: String,
-        st: String,
-        et: String,
-        auth: YoutubeAuth,
-        playlistId: String? = null,
-        referrer: String? = null,
-    ): Int? {
-        if (auth.cookies.isBlank()) {
-            return null
-        }
-
-        return withContext(Dispatchers.IO) {
-            val url = buildUrl(
-                baseUrl = baseUrl,
-                cpn = cpn,
-                clientName = clientName,
-                playlistId = playlistId,
-                referrer = referrer,
-                st = st,
-                et = et,
-            ) ?: return@withContext null
-
-            executeRequest(url, auth)
-        }
-    }
-
-    private suspend fun sendWatchtimeComplete(
-        baseUrl: String,
-        cpn: String,
-        clientName: String,
-        durationSeconds: Float,
-        auth: YoutubeAuth,
-        playlistId: String? = null,
-        referrer: String? = null,
-    ): Int? {
-        val durationStr = durationSeconds.formatDecimal()
-        return sendWatchtimeUpdate(
+        val url = buildUrl(
             baseUrl = baseUrl,
             cpn = cpn,
             clientName = clientName,
-            st = durationStr,
-            et = durationStr,
-            auth = auth,
             playlistId = playlistId,
             referrer = referrer,
-        )
+            st = st,
+            et = et,
+        ) ?: return null
+
+        return executeRequest(url, auth)
     }
 
     private fun buildUrl(
         baseUrl: String,
         cpn: String,
         clientName: String,
-        playlistId: String?,
-        referrer: String?,
+        playlistId: String? = null,
+        referrer: String? = null,
         st: String? = null,
         et: String? = null,
     ): String? {
-
         return try {
             URLBuilder(baseUrl).apply {
                 parameters.append("cpn", cpn)

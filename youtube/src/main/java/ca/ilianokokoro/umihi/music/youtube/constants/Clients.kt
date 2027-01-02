@@ -1,38 +1,38 @@
 package ca.ilianokokoro.umihi.music.youtube.constants
 
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 object Clients {
 
     val WEB_REMIX = buildJsonObject {
-        put("clientName", JsonPrimitive("WEB_REMIX"))
-        put("clientVersion", JsonPrimitive("1.20261018.16.00"))
-        put("xClientName", JsonPrimitive("67"))
-        put("userAgent", JsonPrimitive(UserAgents.DEFAULT_WEB))
-        put("platform", JsonPrimitive("DESKTOP"))
-        put("hl", JsonPrimitive("en"))
-        put("gl", JsonPrimitive("US"))
+        put("clientName", "WEB_REMIX")
+        put("clientVersion", "1.20261018.16.00")
+        put("xClientName", "67")
+        put("userAgent", UserAgents.DEFAULT_WEB)
+        put("platform", "DESKTOP")
+        put("hl", "en")
+        put("gl", "US")
     }
 
     val VISION_OS = buildJsonObject {
-        put("clientName", JsonPrimitive("VISIONOS"))
-        put("clientVersion", JsonPrimitive("0.1"))
-        put("xClientName", JsonPrimitive("101"))
-        put("userAgent", JsonPrimitive(UserAgents.VISION_OS))
-        put("osName", JsonPrimitive("visionOS"))
-        put("osVersion", JsonPrimitive("1.3.21O771"))
-        put("deviceMake", JsonPrimitive("Apple"))
-        put("deviceModel", JsonPrimitive("RealityDevice14,1"))
-        put("platform", JsonPrimitive("DESKTOP"))
+        put("clientName", "VISIONOS")
+        put("clientVersion", "0.1")
+        put("xClientName", "101")
+        put("userAgent", UserAgents.VISION_OS)
+        put("osName", "visionOS")
+        put("osVersion", "1.3.21O771")
+        put("deviceMake", "Apple")
+        put("deviceModel", "RealityDevice14,1")
+        put("platform", "DESKTOP")
     }
 
     val ANDROID = buildJsonObject {
-        put("clientName", JsonPrimitive("ANDROID"))
-        put("clientVersion", JsonPrimitive("20.10.38"))
-        put("androidSdkVersion", JsonPrimitive(34))
-        put("xClientName", JsonPrimitive("3"))
-        put("userAgent", JsonPrimitive(UserAgents.ANDROID_YOUTUBE))
+        put("clientName", "ANDROID")
+        put("clientVersion", "20.10.38")
+        put("androidSdkVersion", 34)
+        put("xClientName", "3")
+        put("userAgent", UserAgents.ANDROID_YOUTUBE)
     }
 
     val TRACKING_FALLBACK_ORDER = listOf(

@@ -13,6 +13,8 @@ import kotlinx.serialization.json.jsonPrimitive
 
 object TrackParser {
 
+    private val DURATION_REGEX = Regex("""\d+:\d{2}(:\d{2})?""")
+
     fun parseTrack(json: JsonElement): YoutubeTrack? {
         val songContent = json.safeObject()?.get("musicResponsiveListItemRenderer")?.safeObject()
             ?: return null
@@ -24,15 +26,17 @@ object TrackParser {
             ?.jsonPrimitive?.contentOrNull == "MUSIC_ITEM_RENDERER_DISPLAY_POLICY_GREY_OUT"
         val title = getSongInfo(songContent, SongInfoType.TITLE)
         val artists = getSongInfo(songContent, SongInfoType.ARTISTS)
-        val videoId = songContent["playlistItemData"]
-            ?.safeObject()?.get("videoId")
+        val playlistItemData = songContent["playlistItemData"]?.safeObject()
+
+        val videoId = playlistItemData
+            ?.get("videoId")
             ?.jsonPrimitive?.contentOrNull ?: return null
 
-        val setVideoId = songContent["playlistItemData"]
-            ?.safeObject()?.get("playlistSetVideoId")
+        val setVideoId = playlistItemData
+            ?.get("playlistSetVideoId")
             ?.jsonPrimitive?.contentOrNull
-            ?: songContent["playlistItemData"]
-                ?.safeObject()?.get("setVideoId")
+            ?: playlistItemData
+                ?.get("setVideoId")
                 ?.jsonPrimitive?.contentOrNull
             ?: extractRemovalSetVideoId(json)
 
@@ -96,8 +100,6 @@ object TrackParser {
     }
 
     private fun extractDuration(songContent: JsonObject): String {
-        val durationRegex = Regex("""\d+:\d{2}(:\d{2})?""")
-
         val fixedDuration = songContent["fixedColumns"]
             ?.safeArray()
             ?.firstOrNull()
@@ -137,7 +139,7 @@ object TrackParser {
                     ?.contentOrNull
                     ?: continue
 
-                if (durationRegex.matches(text)) {
+                if (DURATION_REGEX.matches(text)) {
                     return text
                 }
             }

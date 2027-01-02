@@ -8,6 +8,7 @@ import ca.ilianokokoro.umihi.music.youtube.models.YoutubePlaylist
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubePrivacy
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.network.UmihiHttpClient
+import ca.ilianokokoro.umihi.music.youtube.network.buildYoutubeDefaultHeaders
 import ca.ilianokokoro.umihi.music.youtube.network.postPlayer
 import ca.ilianokokoro.umihi.music.youtube.repository.PlaylistRepository
 import ca.ilianokokoro.umihi.music.youtube.repository.SearchRepository
@@ -17,8 +18,6 @@ import io.ktor.client.request.head
 import io.ktor.client.request.header
 import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 
 class YoutubeEngine internal constructor(
@@ -40,6 +39,10 @@ class YoutubeEngine internal constructor(
 
     suspend fun getSongInfo(songId: String): YoutubeTrack {
         return songRepository.getSongInfo(songId)
+    }
+
+    fun defaultRequestHeaders(url: String): Map<String, String> {
+        return buildYoutubeDefaultHeaders(url)
     }
 
     suspend fun getPlayerResponse(
@@ -170,8 +173,8 @@ class YoutubeEngine internal constructor(
         }
     }
 
-    suspend fun isYoutubeUrlValid(url: String): Boolean = withContext(Dispatchers.IO) {
-        try {
+    suspend fun isYoutubeUrlValid(url: String): Boolean {
+        return try {
             val response = UmihiHttpClient.ktorClient.head(url) {
                 expectSuccess = false
                 // TODO : Kind of a hack probably change this idk if it will cause issues

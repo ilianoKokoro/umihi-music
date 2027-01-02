@@ -5,9 +5,9 @@ import ca.ilianokokoro.umihi.music.core.helpers.UmihiHelper.safeArray
 import ca.ilianokokoro.umihi.music.core.helpers.UmihiHelper.safeObject
 import ca.ilianokokoro.umihi.music.core.youtube.streams.StreamExtractor
 import ca.ilianokokoro.umihi.music.models.UmihiSettings
-import ca.ilianokokoro.umihi.music.extensions.getClientName
 import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
 import ca.ilianokokoro.umihi.music.youtube.constants.Clients
+import ca.ilianokokoro.umihi.music.youtube.parsing.getClientName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay

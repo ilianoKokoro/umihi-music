@@ -19,8 +19,8 @@ object SongParser {
         val title = details?.get("title")?.jsonPrimitive?.contentOrNull ?: ""
 
         val artists = details?.get("author")?.jsonPrimitive?.contentOrNull ?: ""
-        val lengthSeconds: Int =
-            details?.get("lengthSeconds")?.jsonPrimitive?.contentOrNull?.toInt()
+        val lengthSeconds =
+            details?.get("lengthSeconds")?.jsonPrimitive?.contentOrNull?.toIntOrNull()
                 ?: 0
 
         val isExplicit = json["microformat"]

@@ -5,11 +5,10 @@ import ca.ilianokokoro.umihi.music.youtube.models.YoutubeAuth
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeMixPage
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.network.UmihiHttpClient
-import ca.ilianokokoro.umihi.music.youtube.network.postInnertube
+import ca.ilianokokoro.umihi.music.youtube.network.postInnertubeBody
 import ca.ilianokokoro.umihi.music.youtube.network.postPlayer
 import ca.ilianokokoro.umihi.music.youtube.parsing.parsers.MixParser
 import ca.ilianokokoro.umihi.music.youtube.parsing.parsers.SongParser
-import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
@@ -30,7 +29,7 @@ class SongRepository {
             "A videoId or a playlistId is required to start a mix"
         }
 
-        val response = UmihiHttpClient.ktorClient.postInnertube(
+        val response = UmihiHttpClient.ktorClient.postInnertubeBody(
             urlString = Urls.Innertube.NEXT,
             auth = auth,
         ) {
@@ -54,7 +53,7 @@ class SongRepository {
                     }
                 )
             }
-        }.bodyAsText()
+        }
 
         return MixParser.parseMixPage(response)
     }
@@ -63,12 +62,12 @@ class SongRepository {
         continuation: String,
         auth: YoutubeAuth
     ): YoutubeMixPage {
-        val response = UmihiHttpClient.ktorClient.postInnertube(
+        val response = UmihiHttpClient.ktorClient.postInnertubeBody(
             urlString = Urls.Innertube.NEXT,
             auth = auth,
         ) {
             put("continuation", continuation)
-        }.bodyAsText()
+        }
 
         return MixParser.parseMixPage(response)
     }
@@ -84,7 +83,7 @@ class SongRepository {
             Urls.Innertube.Like.UNLIKE
         }
 
-        UmihiHttpClient.ktorClient.postInnertube(
+        UmihiHttpClient.ktorClient.postInnertubeBody(
             urlString = url,
             auth = auth,
         ) {
@@ -94,6 +93,6 @@ class SongRepository {
                     put("videoId", videoId)
                 }
             )
-        }.bodyAsText()
+        }
     }
 }

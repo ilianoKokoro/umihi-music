@@ -1,11 +1,11 @@
 package ca.ilianokokoro.umihi.music.youtube.parsing.parsers
 
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
+import ca.ilianokokoro.umihi.music.youtube.parsing.runsText
 import ca.ilianokokoro.umihi.music.youtube.parsing.safeArray
 import ca.ilianokokoro.umihi.music.youtube.parsing.safeObject
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -28,16 +28,7 @@ object SearchParser {
                             ?.get("searchSuggestionRenderer")
                             ?.safeObject()
                             ?.get("suggestion")
-                            ?.safeObject()
-                            ?.get("runs")
-                            ?.safeArray()
-                            ?.mapNotNull { run ->
-                                run.safeObject()
-                                    ?.get("text")
-                                    ?.jsonPrimitive
-                                    ?.contentOrNull
-                            }
-                            ?.joinToString("")
+                            ?.runsText()
                     }
                     ?: emptyList()
             }

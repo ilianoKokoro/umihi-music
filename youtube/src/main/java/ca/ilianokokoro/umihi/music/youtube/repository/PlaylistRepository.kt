@@ -7,9 +7,8 @@ import ca.ilianokokoro.umihi.music.youtube.models.YoutubePlaylist
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubePrivacy
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.network.UmihiHttpClient
-import ca.ilianokokoro.umihi.music.youtube.network.postInnertube
+import ca.ilianokokoro.umihi.music.youtube.network.postInnertubeBody
 import ca.ilianokokoro.umihi.music.youtube.parsing.parsers.PlaylistParser
-import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
@@ -88,7 +87,7 @@ class PlaylistRepository {
         auth: YoutubeAuth,
         videoIds: List<String> = emptyList()
     ): YoutubePlaylist? {
-        val response = UmihiHttpClient.ktorClient.postInnertube(
+        val response = UmihiHttpClient.ktorClient.postInnertubeBody(
             urlString = Urls.Innertube.Playlist.CREATE,
             auth = auth,
         ) {
@@ -102,7 +101,7 @@ class PlaylistRepository {
                     videoIds.forEach { add(it) }
                 }
             )
-        }.bodyAsText()
+        }
 
         return PlaylistParser.parseCreatedPlaylist(response)
     }
@@ -111,19 +110,19 @@ class PlaylistRepository {
         playlistId: String,
         auth: YoutubeAuth
     ) {
-        UmihiHttpClient.ktorClient.postInnertube(
+        UmihiHttpClient.ktorClient.postInnertubeBody(
             urlString = Urls.Innertube.Playlist.DELETE,
             auth = auth,
         ) {
             put("playlistId", playlistId.removePrefix("VL"))
-        }.bodyAsText()
+        }
     }
 
     suspend fun removeFromLibrary(
         playlistId: String,
         auth: YoutubeAuth
     ) {
-        UmihiHttpClient.ktorClient.postInnertube(
+        UmihiHttpClient.ktorClient.postInnertubeBody(
             urlString = Urls.Innertube.Like.UNLIKE,
             auth = auth,
         ) {
@@ -133,14 +132,14 @@ class PlaylistRepository {
                     put("playlistId", playlistId.removePrefix("VL"))
                 }
             )
-        }.bodyAsText()
+        }
     }
 
     suspend fun getAddToPlaylistOptions(
         videoId: String,
         auth: YoutubeAuth
     ): List<YoutubeAddToPlaylistOption> {
-        val response = UmihiHttpClient.ktorClient.postInnertube(
+        val response = UmihiHttpClient.ktorClient.postInnertubeBody(
             urlString = Urls.Innertube.Playlist.GET_ADD_TO,
             auth = auth,
         ) {
@@ -151,7 +150,7 @@ class PlaylistRepository {
                 }
             )
             put("excludeWatchLater", false)
-        }.bodyAsText()
+        }
 
         return PlaylistParser.parseAddToPlaylistOptions(response)
     }
@@ -178,7 +177,7 @@ class PlaylistRepository {
         videoIdsToAdd: List<String>? = null,
         videosToRemove: List<Pair<String, String?>>? = null,
     ) {
-        UmihiHttpClient.ktorClient.postInnertube(
+        UmihiHttpClient.ktorClient.postInnertubeBody(
             urlString = Urls.Innertube.Playlist.EDIT,
             auth = auth,
         ) {
@@ -232,27 +231,27 @@ class PlaylistRepository {
                     }
                 }
             )
-        }.bodyAsText()
+        }
     }
 
     private suspend fun browse(browseId: String, auth: YoutubeAuth): String {
-        return UmihiHttpClient.ktorClient.postInnertube(
+        return UmihiHttpClient.ktorClient.postInnertubeBody(
             urlString = Urls.Innertube.BROWSE,
             auth = auth,
         ) {
             put("browseId", browseId)
-        }.bodyAsText()
+        }
     }
 
     private suspend fun requestContinuation(
         continuationToken: String,
         auth: YoutubeAuth
     ): String {
-        return UmihiHttpClient.ktorClient.postInnertube(
+        return UmihiHttpClient.ktorClient.postInnertubeBody(
             urlString = Urls.Innertube.BROWSE,
             auth = auth,
         ) {
             put("continuation", continuationToken)
-        }.bodyAsText()
+        }
     }
 }

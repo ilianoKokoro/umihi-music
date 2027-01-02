@@ -5,6 +5,7 @@ import ca.ilianokokoro.umihi.music.youtube.models.YoutubePlaylist
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubePlaylistType
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.parsing.getBestThumbnailUrl
+import ca.ilianokokoro.umihi.music.youtube.parsing.runsText
 import ca.ilianokokoro.umihi.music.youtube.parsing.safeArray
 import ca.ilianokokoro.umihi.music.youtube.parsing.safeObject
 import kotlinx.serialization.json.Json
@@ -57,6 +58,23 @@ object PlaylistParser {
             extractContinuationToken(renderer)?.let(continuations::add)
         }
 
+        fun parseSection(section: JsonElement?) {
+            val sectionObject = section?.safeObject() ?: return
+
+            sectionObject["musicLibraryRenderer"]?.safeObject()?.let {
+                parseMusicLibraryRenderer(it)
+                return
+            }
+            sectionObject["gridRenderer"]?.safeObject()?.let {
+                parseGridRenderer(it)
+                return
+            }
+
+            sectionObject["sectionListRenderer"]?.safeObject()
+                ?.get("contents")?.safeArray()
+                ?.forEach(::parseSection)
+        }
+
         val tabs = json["contents"]
             ?.safeObject()
             ?.get("singleColumnBrowseResultsRenderer")
@@ -90,50 +108,9 @@ object PlaylistParser {
                 ?.safeArray()
 
             if (sectionList != null) {
-                for (section in sectionList) {
-                    val musicLibrary =
-                        section.safeObject()?.get("musicLibraryRenderer")?.safeObject()
-                    if (musicLibrary != null) {
-                        parseMusicLibraryRenderer(musicLibrary)
-                        continue
-                    }
-
-                    val gridRenderer = section.safeObject()?.get("gridRenderer")?.safeObject()
-                    if (gridRenderer != null) {
-                        parseGridRenderer(gridRenderer)
-                        continue
-                    }
-
-                    val nestedSectionList = section.safeObject()
-                        ?.get("sectionListRenderer")?.safeObject()
-                        ?.get("contents")?.safeArray()
-                    if (nestedSectionList != null) {
-                        for (nested in nestedSectionList) {
-                            val nestedMusicLibrary =
-                                nested.safeObject()?.get("musicLibraryRenderer")?.safeObject()
-                            if (nestedMusicLibrary != null) {
-                                parseMusicLibraryRenderer(nestedMusicLibrary)
-                                continue
-                            }
-                            val nestedGrid =
-                                nested.safeObject()?.get("gridRenderer")?.safeObject()
-                            if (nestedGrid != null) {
-                                parseGridRenderer(nestedGrid)
-                                continue
-                            }
-                        }
-                    }
-                }
+                sectionList.forEach(::parseSection)
             } else if (selectedTab != null) {
-                val tabContent = selectedTab["content"]?.safeObject()
-                val directMusicLibrary = tabContent?.get("musicLibraryRenderer")?.safeObject()
-                if (directMusicLibrary != null) {
-                    parseMusicLibraryRenderer(directMusicLibrary)
-                }
-                val directGrid = tabContent?.get("gridRenderer")?.safeObject()
-                if (directGrid != null) {
-                    parseGridRenderer(directGrid)
-                }
+                parseSection(selectedTab["content"])
             }
         }
 
@@ -180,47 +157,13 @@ object PlaylistParser {
             ?.safeObject()
             ?: return null
 
-        val isCreatePlaylistTile =
-            navigationEndpoint["createPlaylistEndpoint"] != null
-
-        if (isCreatePlaylistTile) {
+        if (navigationEndpoint["createPlaylistEndpoint"] != null) {
             return null
         }
 
-        val browseId = navigationEndpoint["browseEndpoint"]
-            ?.safeObject()
-            ?.get("browseId")
-            ?.jsonPrimitive
-            ?.contentOrNull
-            ?: return null
-
-        val title = playlistRenderer["title"]
-            ?.safeObject()
-            ?.get("runs")
-            ?.safeArray()
-            ?.getOrNull(0)
-            ?.safeObject()
-            ?.get("text")
-            ?.jsonPrimitive
-            ?.contentOrNull
-            ?: return null
-
-        val subtitle = playlistRenderer["subtitle"]
-            ?.safeObject()
-            ?.get("runs")
-            ?.safeArray()
-
-        val thumbnailRenderer = playlistRenderer["thumbnailRenderer"]
-            ?: return null
-
-        val thumbnailUrl = getBestThumbnailUrl(thumbnailRenderer)
-
-        return YoutubePlaylist(
-            id = browseId,
-            title = title,
-            coverHref = thumbnailUrl,
-            type = detectPlaylistType(playlistRenderer),
-            songCount = extractTrackCount(subtitle)
+        return parsePlaylistRenderer(
+            renderer = playlistRenderer,
+            playlistType = detectPlaylistType(playlistRenderer),
         )
     }
 
@@ -229,6 +172,17 @@ object PlaylistParser {
             ?.safeObject()
             ?: return null
 
+        return parsePlaylistRenderer(
+            renderer = renderer,
+            playlistType = detectPlaylistType(renderer),
+        )
+    }
+
+    private fun parsePlaylistRenderer(
+        renderer: JsonObject,
+        playlistType: YoutubePlaylistType,
+        songCount: Int? = null,
+    ): YoutubePlaylist? {
         val navigationEndpoint = renderer["navigationEndpoint"]
             ?.safeObject()
             ?: return null
@@ -254,8 +208,6 @@ object PlaylistParser {
         val thumbnailRenderer = renderer["thumbnailRenderer"]
             ?: return null
 
-        val thumbnailUrl = getBestThumbnailUrl(thumbnailRenderer)
-
         val subtitle = renderer["subtitle"]
             ?.safeObject()
             ?.get("runs")
@@ -264,9 +216,9 @@ object PlaylistParser {
         return YoutubePlaylist(
             id = browseId,
             title = title,
-            coverHref = thumbnailUrl,
-            type = detectPlaylistType(renderer),
-            songCount = extractTrackCount(subtitle)
+            coverHref = getBestThumbnailUrl(thumbnailRenderer),
+            type = playlistType,
+            songCount = songCount ?: extractTrackCount(subtitle),
         )
     }
 
@@ -343,6 +295,8 @@ object PlaylistParser {
                     ?.contentOrNull?.contains("library", ignoreCase = true) == true
             } == true
     }
+
+    private val TRACK_COUNT_REGEX = Regex("""^(\d[\d,.\p{Zs}]*)\p{Zs}""")
 
     private val ADD_TO_PLAYLIST_RENDERER_KEYS: Set<String> = setOf(
         "playlistAddToOptionRenderer",
@@ -461,32 +415,18 @@ object PlaylistParser {
     }
 
     private fun extractTextValue(element: JsonElement?): String? {
-        if (element is JsonArray) {
-            return element.mapNotNull { run ->
-                run.safeObject()?.get("text")?.jsonPrimitive?.contentOrNull
-            }
-                .joinToString("")
-                .takeIf { it.isNotBlank() }
-        }
+        element.runsText()?.takeIf { it.isNotBlank() }?.let { return it }
 
         val obj = element?.safeObject() ?: return null
-        return obj["runs"]
-            ?.safeArray()
-            ?.mapNotNull { run ->
-                run.safeObject()?.get("text")?.jsonPrimitive?.contentOrNull
-            }
-            ?.joinToString("")
-            ?.takeIf { it.isNotBlank() }
-            ?: obj["simpleText"]?.jsonPrimitive?.contentOrNull
+        return obj["simpleText"]?.jsonPrimitive?.contentOrNull
     }
 
     private fun extractTrackCount(runs: JsonArray?): Int? {
-        val regex = Regex("""^(\d[\d,.\p{Zs}]*)\p{Zs}""")
         return runs?.firstNotNullOfOrNull { run ->
             run.safeObject()
                 ?.takeIf { it.keys == setOf("text") }
                 ?.get("text")?.jsonPrimitive?.contentOrNull
-                ?.let(regex::find)
+                ?.let(TRACK_COUNT_REGEX::find)
                 ?.groupValues?.get(1)
                 ?.filter(Char::isDigit)
                 ?.toIntOrNull()
@@ -508,36 +448,10 @@ object PlaylistParser {
             }
             ?: return null
 
-        val title = renderer["title"]
-            ?.safeObject()
-            ?.get("runs")
-            ?.safeArray()
-            ?.getOrNull(0)
-            ?.safeObject()
-            ?.get("text")
-            ?.jsonPrimitive
-            ?.contentOrNull
-            ?: return null
-
-        val browseId = renderer["navigationEndpoint"]
-            ?.safeObject()
-            ?.get("browseEndpoint")
-            ?.safeObject()
-            ?.get("browseId")
-            ?.jsonPrimitive
-            ?.contentOrNull
-            ?: return null
-
-        val thumbnailUrl = getBestThumbnailUrl(
-            renderer["thumbnailRenderer"] ?: return null
-        )
-
-        return YoutubePlaylist(
-            id = browseId,
-            title = title,
-            coverHref = thumbnailUrl,
-            type = YoutubePlaylistType.CREATED_BY_USER,
-            songCount = 0
+        return parsePlaylistRenderer(
+            renderer = renderer,
+            playlistType = YoutubePlaylistType.CREATED_BY_USER,
+            songCount = 0,
         )
     }
 
