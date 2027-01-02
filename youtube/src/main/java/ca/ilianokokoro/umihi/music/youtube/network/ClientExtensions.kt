@@ -1,6 +1,6 @@
 package ca.ilianokokoro.umihi.music.youtube.network
 
-import ca.ilianokokoro.umihi.music.youtube.constants.Clients
+import ca.ilianokokoro.umihi.music.youtube.constants.Urls
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeAuth
 import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestBuilder
@@ -13,7 +13,8 @@ import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
-import java.io.IOException
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 internal fun HttpRequestBuilder.applyYoutubeHeaders(headers: Map<String, String>) {
     headers.forEach { (name, value) ->
@@ -50,9 +51,9 @@ internal suspend fun HttpClient.postYoutubeEmpty(
     }
 }
 
-suspend fun HttpClient.postInnertube(
+internal suspend fun HttpClient.postInnertube(
     urlString: String,
-    client: JsonObject = Clients.WEB_REMIX,
+    client: JsonObject? = null,
     auth: YoutubeAuth? = null,
     visitorData: String? = null,
     bodyBuilder: JsonObjectBuilder.() -> Unit = {}
@@ -72,12 +73,32 @@ suspend fun HttpClient.postInnertube(
     )
 }
 
-suspend fun HttpResponse.bodyOrThrow(): String {
-    val body = bodyAsText()
-    if (status.value !in 200..299) {
-        throw IOException(
-            "HTTP ${status.value}: ${status.description} - body=${body.take(500)}"
-        )
-    }
-    return body
+internal suspend fun HttpClient.postPlayer(
+    videoId: String,
+    auth: YoutubeAuth? = null,
+    client: JsonObject? = null,
+    visitorData: String? = null,
+    includePlaybackContext: Boolean = false,
+): String {
+    return postInnertube(
+        urlString = Urls.Innertube.PLAYER,
+        client = client,
+        auth = auth,
+        visitorData = visitorData,
+    ) {
+        put("videoId", videoId)
+        if (includePlaybackContext) {
+            put(
+                "playbackContext",
+                buildJsonObject {
+                    put(
+                        "adPlaybackContext",
+                        buildJsonObject {
+                            put("pyv", true)
+                        }
+                    )
+                }
+            )
+        }
+    }.bodyAsText()
 }

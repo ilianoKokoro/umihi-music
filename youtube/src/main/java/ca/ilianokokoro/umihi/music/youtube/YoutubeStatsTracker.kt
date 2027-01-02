@@ -4,26 +4,28 @@ import ca.ilianokokoro.umihi.music.youtube.constants.Clients
 import ca.ilianokokoro.umihi.music.youtube.constants.Urls
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeAuth
 import ca.ilianokokoro.umihi.music.youtube.network.UmihiHttpClient
-import ca.ilianokokoro.umihi.music.youtube.network.YoutubeApiClient
+import ca.ilianokokoro.umihi.music.youtube.network.postPlayer
 import ca.ilianokokoro.umihi.music.youtube.network.postYoutubeEmpty
 import ca.ilianokokoro.umihi.music.youtube.parsing.getClientName
 import ca.ilianokokoro.umihi.music.youtube.parsing.safeObject
+import io.ktor.http.URLBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import io.ktor.http.URLBuilder
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
-import java.util.Locale
-import kotlin.coroutines.coroutineContext
+import kotlin.concurrent.Volatile
+import kotlin.math.abs
+import kotlin.math.roundToLong
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -100,7 +102,7 @@ object YoutubeStatsTracker {
             val clientName = client.getClientName()
 
             val playerResponse = try {
-                YoutubeApiClient.getPlayerInfo(
+                UmihiHttpClient.ktorClient.postPlayer(
                     videoId = videoId,
                     auth = auth,
                     client = client,
@@ -113,7 +115,7 @@ object YoutubeStatsTracker {
                 continue
             }
 
-            if (!coroutineContext.isActive) {
+            if (!currentCoroutineContext().isActive) {
                 return null
             }
 
@@ -312,6 +314,7 @@ object YoutubeStatsTracker {
         st: String? = null,
         et: String? = null,
     ): String? {
+
         return try {
             URLBuilder(baseUrl).apply {
                 parameters.append("cpn", cpn)
@@ -341,11 +344,17 @@ object YoutubeStatsTracker {
     }
 
     private fun Float.formatDecimal(): String {
-        return if (this == this.toLong().toFloat()) {
-            this.toLong().toString()
+        val scaled = (this * 100).roundToLong()
+        val sign = if (scaled < 0) {
+            "-"
         } else {
-            String.format(Locale.ROOT, "%.2f", this).trimEnd('0').trimEnd('.')
+            ""
         }
+        val absolute = abs(scaled)
+        val whole = absolute / 100
+        val fraction = (absolute % 100).toInt()
+
+        return "$sign$whole.${fraction.toString().padStart(2, '0')}"
     }
 
     private fun generateCpn(): String = buildString {

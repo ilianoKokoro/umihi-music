@@ -8,7 +8,6 @@ import ca.ilianokokoro.umihi.music.models.UmihiSettings
 import ca.ilianokokoro.umihi.music.extensions.getClientName
 import ca.ilianokokoro.umihi.music.youtube.YoutubeEngine
 import ca.ilianokokoro.umihi.music.youtube.constants.Clients
-import ca.ilianokokoro.umihi.music.youtube.network.YoutubeApiClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -41,7 +40,7 @@ class UmihiExtractor : StreamExtractor {
                 val previousVisitorData = visitorData
 
                 try {
-                    val response = YoutubeApiClient.getPlayerInfo(
+                    val response = YoutubeEngine.default.getPlayerResponse(
                         videoId = id,
                         client = client,
                         visitorData = visitorData,

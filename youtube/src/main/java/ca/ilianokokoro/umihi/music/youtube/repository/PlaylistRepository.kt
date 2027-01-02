@@ -6,9 +6,15 @@ import ca.ilianokokoro.umihi.music.youtube.models.YoutubeAuth
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubePlaylist
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubePrivacy
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
-import ca.ilianokokoro.umihi.music.youtube.network.YoutubeApiClient
+import ca.ilianokokoro.umihi.music.youtube.network.UmihiHttpClient
+import ca.ilianokokoro.umihi.music.youtube.network.postInnertube
 import ca.ilianokokoro.umihi.music.youtube.parsing.parsers.PlaylistParser
+import io.ktor.client.statement.bodyAsText
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 class PlaylistRepository {
 
@@ -20,7 +26,7 @@ class PlaylistRepository {
             playlists.addAll(page.playlists)
             for (continuationToken in page.continuations) {
                 load(
-                    YoutubeApiClient.requestContinuation(
+                    requestContinuation(
                         continuationToken = continuationToken,
                         auth = auth,
                     )
@@ -29,7 +35,7 @@ class PlaylistRepository {
         }
 
         load(
-            YoutubeApiClient.browse(
+            browse(
                 browseId = Urls.Browse.PLAYLIST_BROWSE_ID,
                 auth = auth,
             )
@@ -46,7 +52,7 @@ class PlaylistRepository {
         onProgress: (Int) -> Unit = {}
     ): List<YoutubeTrack> {
         val contents = PlaylistParser.findPlaylistContents(
-            YoutubeApiClient.browse(
+            browse(
                 browseId = playlistId,
                 auth = auth,
             )
@@ -64,7 +70,7 @@ class PlaylistRepository {
 
             currentContents = page.continuation?.let { continuationToken ->
                 PlaylistParser.parseContinuationContents(
-                    YoutubeApiClient.requestContinuation(
+                    requestContinuation(
                         continuationToken = continuationToken,
                         auth = auth,
                     )
@@ -82,47 +88,72 @@ class PlaylistRepository {
         auth: YoutubeAuth,
         videoIds: List<String> = emptyList()
     ): YoutubePlaylist? {
-        return PlaylistParser.parseCreatedPlaylist(
-            YoutubeApiClient.createPlaylist(
-                title = title,
-                description = description,
-                privacy = privacy,
-                videoIds = videoIds,
-                auth = auth
+        val response = UmihiHttpClient.ktorClient.postInnertube(
+            urlString = Urls.Innertube.Playlist.CREATE,
+            auth = auth,
+        ) {
+            put("title", title)
+            put("description", description)
+            put("privacyStatus", privacy.value)
+
+            put(
+                "videoIds",
+                buildJsonArray {
+                    videoIds.forEach { add(it) }
+                }
             )
-        )
+        }.bodyAsText()
+
+        return PlaylistParser.parseCreatedPlaylist(response)
     }
 
     suspend fun delete(
         playlistId: String,
         auth: YoutubeAuth
     ) {
-        YoutubeApiClient.deletePlaylist(
-            playlistId = playlistId,
-            auth = auth
-        )
+        UmihiHttpClient.ktorClient.postInnertube(
+            urlString = Urls.Innertube.Playlist.DELETE,
+            auth = auth,
+        ) {
+            put("playlistId", playlistId.removePrefix("VL"))
+        }.bodyAsText()
     }
 
     suspend fun removeFromLibrary(
         playlistId: String,
         auth: YoutubeAuth
     ) {
-        YoutubeApiClient.removePlaylistFromLibrary(
-            playlistId = playlistId,
-            auth = auth
-        )
+        UmihiHttpClient.ktorClient.postInnertube(
+            urlString = Urls.Innertube.Like.UNLIKE,
+            auth = auth,
+        ) {
+            put(
+                "target",
+                buildJsonObject {
+                    put("playlistId", playlistId.removePrefix("VL"))
+                }
+            )
+        }.bodyAsText()
     }
 
     suspend fun getAddToPlaylistOptions(
         videoId: String,
         auth: YoutubeAuth
     ): List<YoutubeAddToPlaylistOption> {
-        return PlaylistParser.parseAddToPlaylistOptions(
-            YoutubeApiClient.getAddToPlaylists(
-                videoId = videoId,
-                auth = auth
+        val response = UmihiHttpClient.ktorClient.postInnertube(
+            urlString = Urls.Innertube.Playlist.GET_ADD_TO,
+            auth = auth,
+        ) {
+            put(
+                "videoIds",
+                buildJsonArray {
+                    add(videoId)
+                }
             )
-        )
+            put("excludeWatchLater", false)
+        }.bodyAsText()
+
+        return PlaylistParser.parseAddToPlaylistOptions(response)
     }
 
     suspend fun findSetVideoId(
@@ -147,14 +178,81 @@ class PlaylistRepository {
         videoIdsToAdd: List<String>? = null,
         videosToRemove: List<Pair<String, String?>>? = null,
     ) {
-        YoutubeApiClient.editPlaylist(
-            playlistId = playlistId,
+        UmihiHttpClient.ktorClient.postInnertube(
+            urlString = Urls.Innertube.Playlist.EDIT,
             auth = auth,
-            title = title,
-            description = description,
-            privacy = privacy,
-            videoIdsToAdd = videoIdsToAdd,
-            videosToRemove = videosToRemove,
-        )
+        ) {
+            put("playlistId", playlistId.removePrefix("VL"))
+
+            put(
+                "actions",
+                buildJsonArray {
+                    title?.let {
+                        add(
+                            buildJsonObject {
+                                put("action", "ACTION_SET_PLAYLIST_NAME")
+                                put("playlistName", it)
+                            }
+                        )
+                    }
+                    description?.let {
+                        add(
+                            buildJsonObject {
+                                put("action", "ACTION_SET_PLAYLIST_DESCRIPTION")
+                                put("playlistDescription", it)
+                            }
+                        )
+                    }
+                    privacy?.let {
+                        add(
+                            buildJsonObject {
+                                put("action", "ACTION_SET_PLAYLIST_PRIVACY")
+                                put("playlistPrivacy", "PRIVACY_${it.value}")
+                            }
+                        )
+                    }
+                    videoIdsToAdd?.forEach { videoId ->
+                        add(
+                            buildJsonObject {
+                                put("action", "ACTION_ADD_VIDEO")
+                                put("addedVideoId", videoId)
+                            }
+                        )
+                    }
+                    videosToRemove?.forEach { (videoId, setVideoId) ->
+                        add(
+                            buildJsonObject {
+                                put("action", "ACTION_REMOVE_VIDEO")
+                                put("removedVideoId", videoId)
+                                if (setVideoId != null) {
+                                    put("setVideoId", setVideoId)
+                                }
+                            }
+                        )
+                    }
+                }
+            )
+        }.bodyAsText()
+    }
+
+    private suspend fun browse(browseId: String, auth: YoutubeAuth): String {
+        return UmihiHttpClient.ktorClient.postInnertube(
+            urlString = Urls.Innertube.BROWSE,
+            auth = auth,
+        ) {
+            put("browseId", browseId)
+        }.bodyAsText()
+    }
+
+    private suspend fun requestContinuation(
+        continuationToken: String,
+        auth: YoutubeAuth
+    ): String {
+        return UmihiHttpClient.ktorClient.postInnertube(
+            urlString = Urls.Innertube.BROWSE,
+            auth = auth,
+        ) {
+            put("continuation", continuationToken)
+        }.bodyAsText()
     }
 }

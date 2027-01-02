@@ -23,6 +23,7 @@ object UmihiHttpClient {
 
     val ktorClient: HttpClient by lazy {
         HttpClient(OkHttp) {
+            expectSuccess = true
             engine {
                 preconfigured = okHttpClient
             }

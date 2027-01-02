@@ -4,9 +4,9 @@ import ca.ilianokokoro.umihi.music.youtube.constants.Urls
 import ca.ilianokokoro.umihi.music.youtube.models.SearchFilter
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.network.UmihiHttpClient
-import ca.ilianokokoro.umihi.music.youtube.network.bodyOrThrow
 import ca.ilianokokoro.umihi.music.youtube.network.postInnertube
 import ca.ilianokokoro.umihi.music.youtube.parsing.parsers.SearchParser
+import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.put
@@ -24,7 +24,7 @@ class SearchRepository(
             filter?.params?.let { params ->
                 put("params", params)
             }
-        }.bodyOrThrow()
+        }.bodyAsText()
 
         SearchParser.parseSearchResults(body)
     }
@@ -32,7 +32,7 @@ class SearchRepository(
     suspend fun searchAutocomplete(query: String): List<String> = withContext(Dispatchers.IO) {
         val body = httpClient.ktorClient.postInnertube(Urls.Innertube.Search.SUGGESTIONS) {
             put("input", query)
-        }.bodyOrThrow()
+        }.bodyAsText()
 
         SearchParser.parseAutocomplete(body)
     }

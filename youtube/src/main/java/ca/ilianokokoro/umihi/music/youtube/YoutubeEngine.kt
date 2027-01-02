@@ -8,15 +8,18 @@ import ca.ilianokokoro.umihi.music.youtube.models.YoutubePlaylist
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubePrivacy
 import ca.ilianokokoro.umihi.music.youtube.models.YoutubeTrack
 import ca.ilianokokoro.umihi.music.youtube.network.UmihiHttpClient
+import ca.ilianokokoro.umihi.music.youtube.network.postPlayer
 import ca.ilianokokoro.umihi.music.youtube.repository.PlaylistRepository
 import ca.ilianokokoro.umihi.music.youtube.repository.SearchRepository
 import ca.ilianokokoro.umihi.music.youtube.repository.SongRepository
+import io.ktor.client.plugins.expectSuccess
 import io.ktor.client.request.head
 import io.ktor.client.request.header
 import io.ktor.http.Url
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 
 class YoutubeEngine internal constructor(
     private val searchRepository: SearchRepository,
@@ -37,6 +40,22 @@ class YoutubeEngine internal constructor(
 
     suspend fun getSongInfo(songId: String): YoutubeTrack {
         return songRepository.getSongInfo(songId)
+    }
+
+    suspend fun getPlayerResponse(
+        videoId: String,
+        auth: YoutubeAuth? = null,
+        client: JsonObject? = null,
+        visitorData: String? = null,
+        includePlaybackContext: Boolean = false,
+    ): String {
+        return UmihiHttpClient.ktorClient.postPlayer(
+            videoId = videoId,
+            auth = auth,
+            client = client,
+            visitorData = visitorData,
+            includePlaybackContext = includePlaybackContext,
+        )
     }
 
     suspend fun getMix(
@@ -154,6 +173,7 @@ class YoutubeEngine internal constructor(
     suspend fun isYoutubeUrlValid(url: String): Boolean = withContext(Dispatchers.IO) {
         try {
             val response = UmihiHttpClient.ktorClient.head(url) {
+                expectSuccess = false
                 // TODO : Kind of a hack probably change this idk if it will cause issues
                 header("Range", "bytes=0-1048575")
             }
